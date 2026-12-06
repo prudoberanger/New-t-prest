@@ -25,4 +25,8 @@ npm run build    # génère dist/
 
 Toutes les données restent dans le navigateur (`localStorage` / `sessionStorage`) : aucune donnée n'est envoyée et aucun service externe n'est utilisé. La couche Supabase du fichier d'origine a été retirée pour ne pas embarquer de clé.
 
-Un virement débite immédiatement le solde, crée une transaction au statut « En cours », puis celle-ci passe automatiquement à « Échoué » après 5 minutes. Le montant n'est pas recrédité : c'est une démonstration, pas un vrai débit.
+Un virement débite immédiatement le solde, crée une transaction au statut « En cours », puis celle-ci passe automatiquement à « Échoué » après 5 minutes. Le montant est alors recrédité et une ligne « Virement échoué — remboursement » apparaît dans l'historique, pour que la démo reste cohérente.
+
+Les comptes créés depuis l'admin s'ouvrent dans la langue choisie (français, anglais, allemand, espagnol, italien — les seules langues réellement traduites dans l'interface) et dans sa devise.
+
+L'application est installable (PWA) : `manifest.webmanifest`, service worker `sw.js` et icônes dans `public/`.
