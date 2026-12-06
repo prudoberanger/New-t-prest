@@ -224,6 +224,7 @@ body{
 /* GRID STATS */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
 .gcard{
+  min-width:0;
   background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border:1px solid rgba(255,255,255,0.95);
   border-radius:18px;padding:16px;
@@ -571,9 +572,71 @@ body{
 @keyframes gradientMove{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
 .fu{animation:fup .4s ease both;}
 
+/* ═══ GLASSY DASHBOARD ═══ */
+#wrap{max-width:100%;}
+.a-card{max-width:420px;}
+#appPage{width:100%;}
+.t-brand{display:flex;flex-direction:column;line-height:1.1;}
+.t-sub{font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#9ca3af;}
+.bg-fx{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#fff;transition:background .5s;}
+.bg-fx i{position:absolute;display:block;border-radius:50%;filter:blur(90px);opacity:.5;transition:opacity .5s;}
+.bg-fx i:nth-child(1){width:560px;height:560px;top:-180px;left:-140px;background:radial-gradient(circle,#a7f3d0,transparent 70%);}
+.bg-fx i:nth-child(2){width:520px;height:520px;bottom:-200px;right:-160px;background:radial-gradient(circle,#6ee7b7,transparent 70%);opacity:.35;}
+.bg-fx i:nth-child(3){width:420px;height:420px;top:40%;left:55%;background:radial-gradient(circle,#d1fae5,transparent 70%);opacity:.55;}
+.topbar{background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid rgba(16,185,129,.12);}
+.content{width:100%;max-width:1080px;margin:0 auto;}
+.gcard,.txwrap,.formcard,.infocard,.confcard,.actsec,.ibancard,.prog-wrap{background:rgba(255,255,255,.55);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.85);}
+.bal-card{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(209,250,229,.55));backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 48px rgba(16,185,129,.16),inset 0 1px 0 rgba(255,255,255,.9);}
+.nb{background:rgba(255,255,255,.62);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.9);}
+.mosheet,.toast{background:rgba(255,255,255,.72);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);}
+
+/* Thème sombre */
+html[data-theme="dark"]{--text:#e8f7f0;--muted:#9ab0a8;--brd:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.04);--shadow:0 10px 36px rgba(0,0,0,.45);--shadow2:0 6px 20px rgba(0,0,0,.3);}
+html[data-theme="dark"] body{background:#060d0a;color:var(--text);}
+html[data-theme="dark"] .bg-fx{background:radial-gradient(1200px 600px at 20% 0%,#0b2018,#060d0a 60%);}
+html[data-theme="dark"] .bg-fx i{opacity:.22;}
+html[data-theme="dark"] .topbar{background:rgba(10,20,16,.55);border-bottom-color:rgba(255,255,255,.08);}
+html[data-theme="dark"] .gcard,html[data-theme="dark"] .txwrap,html[data-theme="dark"] .formcard,html[data-theme="dark"] .infocard,html[data-theme="dark"] .confcard,html[data-theme="dark"] .actsec,html[data-theme="dark"] .ibancard,html[data-theme="dark"] .prog-wrap{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.1);}
+html[data-theme="dark"] .bal-card{background:linear-gradient(135deg,rgba(16,185,129,.24),rgba(6,40,30,.5));border-color:rgba(255,255,255,.12);box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);}
+html[data-theme="dark"] .nb{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#8ea8a0;}
+html[data-theme="dark"] .nb.on,html[data-theme="dark"] .nb:hover{background:rgba(16,185,129,.18);color:#6ee7b7;border-color:rgba(110,231,183,.3);}
+html[data-theme="dark"] .ic-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);}
+html[data-theme="dark"] .ic-av{background:rgba(16,185,129,.16);}
+html[data-theme="dark"] .ic-btn svg{stroke:#a7f3d0;}
+html[data-theme="dark"] .a-card,html[data-theme="dark"] .mosheet,html[data-theme="dark"] .toast{background:rgba(18,32,26,.82);border-color:rgba(255,255,255,.1);}
+html[data-theme="dark"] .fg input,html[data-theme="dark"] .fg select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--text);}
+html[data-theme="dark"] .fg input::placeholder{color:#71857e;}
+html[data-theme="dark"] .act-btn{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#6ee7b7;}
+html[data-theme="dark"] .bal-amt,html[data-theme="dark"] .welcome,html[data-theme="dark"] .gc-val,html[data-theme="dark"] .txname,html[data-theme="dark"] .ptitle,html[data-theme="dark"] .crow strong,html[data-theme="dark"] .mrval,html[data-theme="dark"] .imval,html[data-theme="dark"] .prog-title,html[data-theme="dark"] .motitle{color:var(--text);}
+html[data-theme="dark"] .txempty,html[data-theme="dark"] .vchint,html[data-theme="dark"] .bal-sub,html[data-theme="dark"] .psub{color:var(--muted);}
+html[data-theme="dark"] .txi{border-bottom-color:rgba(255,255,255,.06);}
+html[data-theme="dark"] .mobar{background:rgba(255,255,255,.15);}
+html[data-theme="dark"] .msgb.e{background:rgba(220,38,38,.16);color:#fca5a5;border-color:rgba(220,38,38,.35);}
+html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.3);}
+
+@media (min-width:920px){
+  .content{padding:32px 36px 210px;}
+  #tabW.on{display:grid;grid-template-columns:1.08fr .92fr;grid-template-areas:"badge badge" "welcome welcome" "bal stats" "hist hist" "tx tx";align-items:start;column-gap:22px;}
+  #tabW .badge{grid-area:badge;justify-self:start;}
+  #welcomeTxt{grid-area:welcome;}
+  #tabW .bal-card{grid-area:bal;}
+  #tabW .grid2{grid-area:stats;margin-top:0;grid-template-columns:1fr;}
+  #tabW .slbl{grid-area:hist;margin-top:10px;}
+  #tabW .txwrap{grid-area:tx;}
+  .welcome{font-size:26px;}
+  .bal-amt{font-size:46px;}
+  .bal-card{padding:32px 30px;}
+  .gcard{padding:22px;}
+  .gc-val{font-size:24px;}
+  .txi{padding:16px 0;}
+  #tabVir,#tabCard{max-width:760px;}
+  .botnav{max-width:420px;bottom:24px;}
+}
+
 </style>
 </head>
 <body>
+<div class="bg-fx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="wrap">
 
 <!-- LOADING -->
@@ -610,9 +673,13 @@ body{
   <div class="topbar">
     <div class="t-logo">
       <div class="t-icon">T</div>
-      <span class="t-name">T-PRESTA</span>
+      <div class="t-brand">
+        <span class="t-name">T-PRESTA</span>
+        <span class="t-sub">Espace client</span>
+      </div>
     </div>
     <div class="t-right">
+      <button class="ic-btn" id="themeBtn" onclick="toggleTheme()"></button>
       <button class="ic-btn" onclick="addToast('','T-Presta',notifMsg())">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
       </button>
@@ -1073,10 +1140,10 @@ body{
     },
     transfer:function(userId,data){
       var u=Store.findUser(userId);
-      if(!u)return {error:"Compte introuvable."};
+      if(!u)return {error:"no_account"};
       var amt=Number(data.montant);
-      if(!(amt>0))return {error:"Montant invalide."};
-      if(amt>Number(u.solde))return {error:"Solde insuffisant."};
+      if(!(amt>0))return {error:"invalid_amount"};
+      if(amt>Number(u.solde))return {error:"insufficient"};
       Store.updateUser(u.id,{solde:Number(u.solde)-amt});
       var tx=Store.addTransaction({
         user_id:u.id,type:"sortie",montant:amt,
@@ -1140,6 +1207,16 @@ window.TP_TX = {
     it:{statut_en_cours:"In corso",statut_echoue:"Fallito",vir_pending:"Bonifico in corso",vir_pending_msg:"Stato in corso: sarà contrassegnato come “Fallito” dopo 5 minuti.",vir_refund:"L'importo è stato riaccreditato sul tuo conto."}
   };
   Object.keys(extra).forEach(function (l) { Object.assign(TX[l], extra[l]); });
+
+  /* Messages d'interface : validation, toasts et libellés de l'historique. */
+  var ui = {
+    fr:{loading_ready:"Connexion établie",welcome:"Bonjour,",err_fill_all:"Veuillez remplir tous les champs.",err_bad_login:"E-mail ou code PIN incorrect.",err_missing_title:"Champs manquants",err_insufficient_title:"Solde insuffisant",err_insufficient:"Le montant dépasse votre solde.",err_invalid_amount:"Montant invalide.",err_no_account:"Compte introuvable.",err_code_required:"Veuillez entrer le code d'activation.",err_code_invalid:"Code d'activation incorrect.",tx_in:"Virement reçu de",tx_out:"Virement",tx_initial:"Dépôt initial",tx_refund:"Virement échoué — remboursement",theme_toggle:"Changer de thème"},
+    en:{loading_ready:"Connection established",welcome:"Hello,",err_fill_all:"Please fill in all fields.",err_bad_login:"Incorrect email or PIN code.",err_missing_title:"Missing fields",err_insufficient_title:"Insufficient balance",err_insufficient:"The amount exceeds your balance.",err_invalid_amount:"Invalid amount.",err_no_account:"Account not found.",err_code_required:"Please enter the activation code.",err_code_invalid:"Incorrect activation code.",tx_in:"Transfer received from",tx_out:"Transfer",tx_initial:"Initial deposit",tx_refund:"Failed transfer — refund",theme_toggle:"Toggle theme"},
+    de:{loading_ready:"Verbindung hergestellt",welcome:"Hallo,",err_fill_all:"Bitte füllen Sie alle Felder aus.",err_bad_login:"E-Mail oder PIN-Code falsch.",err_missing_title:"Fehlende Felder",err_insufficient_title:"Unzureichendes Guthaben",err_insufficient:"Der Betrag übersteigt Ihr Guthaben.",err_invalid_amount:"Ungültiger Betrag.",err_no_account:"Konto nicht gefunden.",err_code_required:"Bitte geben Sie den Aktivierungscode ein.",err_code_invalid:"Falscher Aktivierungscode.",tx_in:"Überweisung erhalten von",tx_out:"Überweisung",tx_initial:"Ersteinzahlung",tx_refund:"Fehlgeschlagene Überweisung — Rückerstattung",theme_toggle:"Design wechseln"},
+    es:{loading_ready:"Conexión establecida",welcome:"Hola,",err_fill_all:"Rellene todos los campos.",err_bad_login:"Correo o código PIN incorrecto.",err_missing_title:"Campos incompletos",err_insufficient_title:"Saldo insuficiente",err_insufficient:"El importe supera su saldo.",err_invalid_amount:"Importe no válido.",err_no_account:"Cuenta no encontrada.",err_code_required:"Introduzca el código de activación.",err_code_invalid:"Código de activación incorrecto.",tx_in:"Transferencia recibida de",tx_out:"Transferencia",tx_initial:"Depósito inicial",tx_refund:"Transferencia fallida — reembolso",theme_toggle:"Cambiar tema"},
+    it:{loading_ready:"Connessione stabilita",welcome:"Ciao,",err_fill_all:"Compila tutti i campi.",err_bad_login:"Email o codice PIN errato.",err_missing_title:"Campi mancanti",err_insufficient_title:"Saldo insufficiente",err_insufficient:"L'importo supera il tuo saldo.",err_invalid_amount:"Importo non valido.",err_no_account:"Conto non trovato.",err_code_required:"Inserisci il codice di attivazione.",err_code_invalid:"Codice di attivazione errato.",tx_in:"Bonifico ricevuto da",tx_out:"Bonifico",tx_initial:"Deposito iniziale",tx_refund:"Bonifico fallito — rimborso",theme_toggle:"Cambia tema"}
+  };
+  Object.keys(ui).forEach(function (l) { Object.assign(TX[l], ui[l]); });
 })();
 
 </script>
@@ -1186,6 +1263,18 @@ function applyTx(lang){
   });
 }
 
+/* ══ LANGUE DES DATES ══ */
+var DATE_LOCALE = {fr:"fr-FR",en:"en-GB",de:"de-DE",es:"es-ES",it:"it-IT"};
+function dateLocale(){return DATE_LOCALE[CUR_LANG] || "fr-FR";}
+
+/* Libellés connus enregistrés dans l'historique, affichés dans la langue du compte. */
+function raisonLabel(r){
+  if(!r) return "";
+  if(r === "Dépôt initial") return t("tx_initial");
+  if(r === "Virement échoué — remboursement") return t("tx_refund");
+  return r;
+}
+
 /* ══ HELPERS ══ */
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function el(id){return document.getElementById(id);}
@@ -1224,7 +1313,7 @@ function doLogin(){
   hideMsg("msgLog");
   var email = el("lE").value.trim().toLowerCase();
   var pin = el("lPin").value.trim();
-  if(!email || !pin) return showMsg("msgLog","e","Veuillez remplir tous les champs.");
+  if(!email || !pin) return showMsg("msgLog","e",t("err_fill_all"));
   var btn = el("btnLog");
   btn.disabled = true;
   var keep = btn.innerHTML;
@@ -1233,7 +1322,7 @@ function doLogin(){
   var u = DemoStore.findByEmail(email);
   if(!u || u.code_pin !== pin){
     btn.disabled = false; btn.innerHTML = keep;
-    return showMsg("msgLog","e","Email ou code PIN incorrect.");
+    return showMsg("msgLog","e",t("err_bad_login"));
   }
   CU = u;
   DemoStore.setSession(u.id);
@@ -1260,7 +1349,7 @@ function loadDash(){
   setTxt("mEmail", CU.email);
   setTxt("mIban", CU.iban);
   setTxt("mBic", CU.bic);
-  el("welcomeTxt").innerHTML = t("verified") + " <b id=\"wName\">" + esc(CU.prenom + " " + CU.nom) + "</b>";
+  el("welcomeTxt").innerHTML = t("welcome") + " <b id=\"wName\">" + esc(CU.prenom + " " + CU.nom) + "</b>";
   showPage("appPage");
   loadTx();
   scheduleSettle();
@@ -1300,14 +1389,15 @@ function loadTx(){
     var isIn = tx.type === "entree";
     if(isIn) totalIn += Number(tx.montant); else totalOut += Number(tx.montant);
     var d = new Date(tx.created_at);
-    var ds = d.toLocaleDateString("fr-FR") + " • " + d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-    var nm = isIn ? "Virement reçu de " + (tx.beneficiaire || "T-Presta") : "Virement — " + (tx.beneficiaire || "");
+    var dl = dateLocale();
+    var ds = d.toLocaleDateString(dl,{day:"2-digit",month:"short",year:"numeric"}) + " • " + d.toLocaleTimeString(dl,{hour:"2-digit",minute:"2-digit"});
+    var nm = isIn ? t("tx_in") + " " + (tx.beneficiaire || "T-Presta") : t("tx_out") + " — " + (tx.beneficiaire || "");
     var div = document.createElement("div");
     div.className = "txi";
     div.innerHTML = "<div class=\"txl\"><div class=\"txdot " + (isIn ? "in" : "out") + "\">" +
       (isIn ? "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2.5\"><line x1=\"12\" y1=\"19\" x2=\"12\" y2=\"5\"/><polyline points=\"5 12 12 19 19 12\"/></svg>"
             : "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><polyline points=\"19 12 12 5 5 12\"/></svg>") +
-      "</div><div><div class=\"txname\">" + esc(nm) + "</div><div class=\"txmeta\">" + esc(ds) + (tx.raison ? " • " + esc(tx.raison) : "") + "</div></div></div>" +
+      "</div><div><div class=\"txname\">" + esc(nm) + "</div><div class=\"txmeta\">" + esc(ds) + (tx.raison ? " • " + esc(raisonLabel(tx.raison)) : "") + "</div></div></div>" +
       "<div class=\"txamt " + (isIn ? "in" : "out") + "\">" + (isIn ? "+ " : "- ") + money(tx.montant) +
       (tx.statut === "en_cours" ? "<span class=\"txbadge pending\">" + esc(t("statut_en_cours")) + "</span>" : "") +
       (tx.statut === "echoue" ? "<span class=\"txbadge failed\">" + esc(t("statut_echoue")) + "</span>" : "") +
@@ -1355,8 +1445,8 @@ function virGo2(){
   var name = el("vName").value.trim(), iban = el("vIban").value.trim();
   var bic = el("vBic").value.trim(), bank = el("vBank").value.trim();
   var rsn = el("vRsn").value.trim();
-  if(!amt || amt <= 0 || !name || !iban || !bic || !bank || !rsn) return addToast("er","Champs manquants","Veuillez remplir tous les champs.");
-  if(CU && amt > CU.solde) return addToast("er","Solde insuffisant","Le montant dépasse votre solde.");
+  if(!amt || amt <= 0 || !name || !iban || !bic || !bank || !rsn) return addToast("er",t("err_missing_title"),t("err_fill_all"));
+  if(CU && amt > CU.solde) return addToast("er",t("err_insufficient_title"),t("err_insufficient"));
   VD = {amt:amt,name:name,iban:iban,bic:bic,bank:bank,rsn:rsn};
   el("confBox").innerHTML = cr(t("montant_vir"),money(amt)) + cr(t("benef"),name) + cr(t("iban_dest"),iban) + cr(t("bic_dest"),bic) + cr(t("nom_banque"),bank) + cr(t("raison"),rsn);
   el("codeInp").value = ""; hideMsg("codeMsg"); setVS("vs2");
@@ -1365,8 +1455,8 @@ function cr(l,v){return "<div class=\"crow\"><label>" + esc(l) + "</label><stron
 
 function virGo3(){
   var code = el("codeInp").value.trim();
-  if(!code){ showMsg("codeMsg","e","Veuillez entrer le code d'activation."); return; }
-  if(!CU || code !== CU.code_activation){ showMsg("codeMsg","e","Code d'activation incorrect."); return; }
+  if(!code){ showMsg("codeMsg","e",t("err_code_required")); return; }
+  if(!CU || code !== CU.code_activation){ showMsg("codeMsg","e",t("err_code_invalid")); return; }
   hideMsg("codeMsg"); setVS("vs3"); startProg();
 }
 function virBack(){setVS("vs1");}
@@ -1378,7 +1468,7 @@ function virReset(){
   setTxt("ppct","0%");
   el("spinW").style.display = "none";
   setTxt("pstatus","");
-  setTxt("tx-echoue-msg","Le transfert n'a pas pu être complété.");
+  setTxt("tx-echoue-msg",t("echoue_msg"));
   if(pTimer){clearInterval(pTimer); pTimer = null;}
 }
 function setVS(id){
@@ -1413,7 +1503,7 @@ function startProg(){
         if(res.error){
           fb.style.display = "block";
           setTxt("pstatus","");
-          setTxt("tx-echoue-msg", res.error);
+          setTxt("tx-echoue-msg", t("err_" + (res.error || "invalid_amount")));
           return;
         }
         fill.style.width = "100%"; setTxt("ppct","100%");
@@ -1439,10 +1529,38 @@ function addToast(type,title,msg){
   },4000);
 }
 
+/* ══ THÈME (clair / sombre, préférence système) ══ */
+var THEME_KEY = "tpresta.theme";
+var moonSvg = "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2\"><path d=\"M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z\"/></svg>";
+var sunSvg = "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#a7f3d0\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><line x1=\"12\" y1=\"2\" x2=\"12\" y2=\"4\"/><line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"22\"/><line x1=\"4.93\" y1=\"4.93\" x2=\"6.34\" y2=\"6.34\"/><line x1=\"17.66\" y1=\"17.66\" x2=\"19.07\" y2=\"19.07\"/><line x1=\"2\" y1=\"12\" x2=\"4\" y2=\"12\"/><line x1=\"20\" y1=\"12\" x2=\"22\" y2=\"12\"/><line x1=\"4.93\" y1=\"19.07\" x2=\"6.34\" y2=\"17.66\"/><line x1=\"17.66\" y1=\"6.34\" x2=\"19.07\" y2=\"4.93\"/></svg>";
+function themeStored(){
+  try{return window.localStorage.getItem(THEME_KEY);}catch(e){return null;}
+}
+function systemDark(){
+  try{return window.matchMedia("(prefers-color-scheme: dark)").matches;}catch(e){return false;}
+}
+function applyTheme(mode){
+  var stored = mode || themeStored();
+  var dark = stored ? stored === "dark" : systemDark();
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var b = el("themeBtn");
+  if(b){b.innerHTML = dark ? sunSvg : moonSvg; b.title = t("theme_toggle"); b.setAttribute("aria-label", t("theme_toggle"));}
+}
+function toggleTheme(){
+  var dark = document.documentElement.getAttribute("data-theme") === "dark";
+  var next = dark ? "light" : "dark";
+  try{window.localStorage.setItem(THEME_KEY, next);}catch(e){}
+  applyTheme(next);
+}
+
 /* ══ INIT ══ */
 document.addEventListener("DOMContentLoaded",function(){
+  applyTheme();
+  try{
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ if(!themeStored()) applyTheme(); });
+  }catch(e){}
   var ls = el("loadScreen"), lm = el("loadMsg");
-  lm.textContent = "Connexion établie";
+  lm.textContent = t("loading_ready");
   setTimeout(function(){
     ls.style.display = "none";
     var sid = DemoStore.session();
