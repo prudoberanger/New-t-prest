@@ -19,7 +19,7 @@ npm run build    # génère dist/
 | --- | --- |
 | Client (EUR) | `client@t-presta.app` · PIN `1234` · code d'activation `123456` |
 | Client (CZK) | `jakub@t-presta.app` · PIN `4321` · code d'activation `654321` |
-| Admin | `admin@t-presta.app` · `wLAeCYde4QVhKy` |
+| Admin | `admin@t-presta.app` · mot de passe non publié (fichier privé `admins.json`) |
 
 ## Fonctionnement
 
