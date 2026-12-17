@@ -36,6 +36,9 @@ export default defineConfig(({ command }) => ({
   },
   plugins: [adminRoute()],
   build: {
+    // Dossier publié par GitHub Pages (branche main, répertoire /docs).
+    outDir: 'docs',
+    emptyOutDir: true,
     rollupOptions: {
       input: {
         main: resolve(root, 'index.html'),

@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>T-Presta · Espace Client</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#059669">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="T-Presta">
+<link rel="manifest" href="/New-t-prest/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/New-t-prest/icons/icon-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#ffffff;
+  --indigo:#059669;--indigo2:#10b981;--indigo3:#d1fae5;
+  --text:#0f172a;--muted:#64748b;--brd:rgba(16,185,129,0.18);
+  --green:#059669;--red:#dc2626;
+  --glass:rgba(255,255,255,0.92);
+  --glass2:rgba(255,255,255,0.75);
+  --shadow:0 8px 32px rgba(16,185,129,0.12);
+  --shadow2:0 4px 16px rgba(16,185,129,0.08);
+}
+html,body{height:100%;margin:0;padding:0;}
+body{
+  font-family:"Plus Jakarta Sans",sans-serif;
+  background:#fff;
+  min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;
+  color:var(--text);
+}
+#wrap{width:100%;max-width:480px;min-height:100vh;position:relative;display:flex;flex-direction:column;}
+
+/* ═══ LOADING ═══ */
+#loadScreen{
+  position:fixed;inset:0;
+  background:linear-gradient(160deg,#ffffff,#ffffff);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;z-index:9999;
+}
+.load-ring{
+  width:72px;height:72px;position:relative;
+}
+.load-ring::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  border:3px solid var(--indigo3);
+  border-top-color:var(--indigo);
+  animation:spin .8s linear infinite;
+}
+.load-logo{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:20px;color:var(--indigo);
+}
+#loadMsg{color:var(--muted);font-size:13px;font-weight:500;}
+
+/* ═══ PAGES ═══ */
+.page{display:none;flex-direction:column;min-height:100vh;}
+.page.show{display:flex;}
+
+/* ═══ AUTH ═══ */
+#authPage{
+  align-items:center;justify-content:center;
+  padding:32px 20px 40px;background:transparent;
+}
+.a-logo-wrap{
+  width:76px;height:76px;
+  background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin-bottom:-38px;z-index:2;position:relative;
+  box-shadow:0 8px 24px rgba(16,185,129,0.4);
+}
+.a-logo-wrap span{font-size:32px;font-weight:800;color:#fff;}
+.a-card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:24px;
+  padding:54px 28px 32px;
+  width:100%;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.a-card h2{font-size:18px;font-weight:700;text-align:center;margin-bottom:6px;color:var(--text);}
+.a-card .sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text);}
+.fg input,.fg select{
+  width:100%;
+  background:rgba(255,255,255,0.8);
+  backdrop-filter:blur(8px);
+  border:1.5px solid rgba(16,185,129,0.2);
+  border-radius:10px;padding:12px 14px;
+  font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;
+  color:var(--text);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  appearance:none;-webkit-appearance:none;
+}
+.fg input:focus,.fg select:focus{
+  border-color:var(--indigo);
+  box-shadow:0 0 0 3px rgba(16,185,129,0.1);
+}
+.fg input::placeholder{color:#9ca3af;}
+.fg select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;
+}
+.fg-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.warnbox{
+  background:rgba(251,191,36,0.1);
+  border:1px solid rgba(251,191,36,0.35);
+  border-radius:10px;padding:12px;
+  font-size:12px;color:#92400e;
+  margin-bottom:14px;display:flex;gap:8px;line-height:1.6;
+}
+.warnbox svg{flex-shrink:0;margin-top:1px;}
+.btnMain{
+  width:100%;
+  background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+  color:#fff;font-family:"Plus Jakarta Sans",sans-serif;
+  font-weight:700;font-size:15px;padding:14px;
+  border-radius:10px;border:none;cursor:pointer;
+  transition:opacity .2s,transform .2s,box-shadow .2s;
+  margin-top:6px;
+  box-shadow:0 4px 16px rgba(16,185,129,0.35);
+}
+.btnMain:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 8px 24px rgba(16,185,129,0.4);}
+.btnMain:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+.sw{text-align:center;font-size:13px;color:var(--muted);margin-top:16px;}
+.sw a{color:var(--indigo);font-weight:600;cursor:pointer;text-decoration:none;}
+.sw a:hover{text-decoration:underline;}
+.msgb{font-size:12px;padding:10px 12px;border-radius:8px;margin-top:10px;text-align:center;display:none;}
+.msgb.e{background:#fee2e2;color:#991b1b;border:1px solid rgba(220,38,38,0.2);}
+.msgb.s{background:#d1fae5;color:#065f46;border:1px solid rgba(16,185,129,0.2);}
+.spin-s{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+
+/* ═══ APP ═══ */
+#appPage{background:transparent;flex:1;}
+
+/* TOPBAR */
+.topbar{
+  background:var(--glass);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,0.9);
+  padding:13px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 20px rgba(16,185,129,0.08);
+}
+.t-logo{display:flex;align-items:center;gap:10px;}
+.t-icon{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:14px;
+  box-shadow:0 4px 10px rgba(16,185,129,0.4);
+}
+.t-name{font-weight:800;font-size:16px;color:var(--indigo);letter-spacing:.3px;}
+.t-right{display:flex;gap:8px;}
+.ic-btn{
+  width:36px;height:36px;
+  background:rgba(255,255,255,0.8);
+  border:1px solid rgba(16,185,129,0.15);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 2px 8px rgba(16,185,129,0.08);
+}
+.ic-btn:hover{background:#fff;box-shadow:0 4px 12px rgba(16,185,129,0.15);}
+.ic-av{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);}
+.ic-av span{font-size:12px;font-weight:700;color:var(--indigo);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:20px 20px 110px;}
+
+/* TABS */
+.tab{display:none;}
+.tab.on{display:block;}
+
+/* ─ PORTEFEUILLE ─ */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);
+  border-radius:50px;padding:5px 12px;
+  font-size:11px;font-weight:700;color:#059669;
+  margin-bottom:14px;
+}
+.welcome{font-size:22px;font-weight:700;color:var(--text);margin-bottom:18px;}
+.welcome b{color:var(--indigo);}
+
+/* BALANCE CARD */
+.bal-card{
+  background:linear-gradient(135deg,rgba(16,185,129,0.12) 0%,rgba(5,150,105,0.06) 60%,rgba(16,185,129,0.04) 100%);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(16,185,129,0.2);
+  border-top-color:rgba(255,255,255,0.9);
+  border-left-color:rgba(255,255,255,0.7);
+  border-radius:24px;padding:26px 22px;
+  margin-bottom:14px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.bal-card::before{
+  content:"";position:absolute;top:-80px;right:-80px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(16,185,129,0.1),transparent 70%);
+  pointer-events:none;
+}
+.bal-lbl{font-size:12px;color:var(--indigo);display:flex;align-items:center;gap:6px;margin-bottom:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.bal-amt{font-size:36px;font-weight:800;color:var(--text);margin-bottom:4px;letter-spacing:-1px;}
+.bal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.act-btns{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1;}
+.act-btn{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.8);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(16,185,129,0.2);
+  border-radius:50px;padding:8px 14px;
+  font-family:"Plus Jakarta Sans",sans-serif;font-size:12px;font-weight:600;
+  color:var(--indigo);cursor:pointer;
+  box-shadow:0 2px 8px rgba(16,185,129,0.1);
+  transition:all .2s;
+}
+.act-btn:hover{background:#fff;transform:translateY(-1px);box-shadow:0 4px 16px rgba(16,185,129,0.2);}
+
+/* GRID STATS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.gcard{
+  min-width:0;
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:18px;padding:16px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.gc-lbl{font-size:10px;font-weight:700;color:#9ca3af;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;}
+.gc-val{font-size:20px;font-weight:800;}
+.gc-val.g{color:var(--green);}
+.gc-val.r{color:var(--red);}
+
+/* SECTION LABEL */
+.slbl{
+  font-size:11px;font-weight:700;color:#9ca3af;
+  letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+
+/* TX WRAP */
+.txwrap{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;padding:4px 16px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.txi{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(16,185,129,0.06);}
+.txi:last-child{border-bottom:none;}
+.txl{display:flex;align-items:center;gap:12px;}
+.txdot{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.txdot.in{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);}
+.txdot.out{background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.15);}
+.txname{font-size:14px;font-weight:600;color:var(--text);}
+.txmeta{font-size:11px;color:#9ca3af;margin-top:2px;}
+.txamt{font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.txamt.in{color:var(--green);}
+.txamt.out{color:var(--red);}
+.txbadge{font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid transparent;line-height:1.5;}
+.txbadge.pending{color:#92400e;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);}
+.txbadge.failed{color:var(--red);background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.25);}
+.txempty{text-align:center;padding:32px 16px;color:var(--muted);font-size:14px;}
+
+/* ─ VIREMENT ─ */
+.vstep{display:none;}
+.vstep.on{display:block;}
+.ptitle{font-size:20px;font-weight:700;margin-bottom:4px;color:var(--text);}
+.psub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.infocard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:14px;padding:16px 20px;margin-bottom:16px;
+  box-shadow:var(--shadow2);
+}
+.formcard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;padding:20px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.formcard .fg{margin-bottom:14px;}
+.formcard .fg:last-child{margin-bottom:0;}
+.amtwrap{position:relative;}
+.amtwrap input{padding-right:44px;}
+.eursign{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted);}
+.btnRed{
+  background:none;border:1.5px solid var(--red);color:var(--red);
+  font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;font-size:14px;
+  padding:11px 20px;border-radius:10px;cursor:pointer;transition:all .2s;
+}
+.btnRed:hover{background:#fee2e2;}
+
+/* CONFIRM CARD */
+.confcard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;padding:20px;margin-bottom:14px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.crow{padding:10px 0;border-bottom:1px solid rgba(16,185,129,0.07);}
+.crow:last-child{border-bottom:none;}
+.crow label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:3px;}
+.crow strong{font-size:15px;font-weight:700;color:var(--text);}
+
+/* ACTIVATION SECTION */
+.actsec{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;padding:20px;margin-top:14px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.actsec h4{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:16px;color:var(--text);}
+
+/* ─ PROGRESS GLASSMORPHISM ─ */
+.prog-wrap{
+  background:var(--glass);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:24px;padding:36px 24px;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,0.9);
+  text-align:center;position:relative;overflow:hidden;
+}
+.prog-wrap::before{
+  content:"";position:absolute;top:-60px;right:-60px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(16,185,129,0.08),transparent 70%);
+}
+.prog-wrap::after{
+  content:"";position:absolute;bottom:-60px;left:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(16,185,129,0.06),transparent 70%);
+}
+.prog-icon{
+  width:64px;height:64px;
+  background:rgba(16,185,129,0.1);
+  border:1px solid rgba(16,185,129,0.2);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;
+  animation:pulse 2s ease-in-out infinite;
+}
+.prog-title{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--text);}
+.prog-sub{font-size:13px;color:var(--muted);margin-bottom:28px;}
+
+/* PROGRESS BAR */
+.pbg{
+  background:rgba(16,185,129,0.1);
+  border:1px solid rgba(16,185,129,0.15);
+  border-radius:100px;height:14px;
+  margin-bottom:12px;overflow:hidden;
+  position:relative;
+}
+.pbg::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.4) 50%,transparent 100%);
+  animation:shimmer 2s linear infinite;
+  transform:translateX(-100%);
+}
+.pfill{
+  height:100%;
+  background:linear-gradient(90deg,var(--indigo),#34d399,var(--indigo2));
+  background-size:200% 100%;
+  border-radius:100px;width:0%;
+  animation:gradientMove 3s linear infinite;
+  position:relative;z-index:1;
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 12px rgba(16,185,129,0.4);
+}
+.ppct{font-size:32px;font-weight:800;color:var(--indigo);margin-bottom:8px;letter-spacing:-1px;}
+.pstatus{font-size:13px;color:var(--muted);min-height:20px;margin-bottom:8px;}
+
+/* SPINNER */
+.spinwrap{display:none;justify-content:center;margin:12px 0;}
+.spinring{
+  width:40px;height:40px;
+  border:3px solid rgba(16,185,129,0.15);
+  border-top-color:var(--indigo);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+
+/* FAIL BOX */
+.failbox{
+  display:none;
+  background:rgba(220,38,38,0.06);
+  border:1px solid rgba(220,38,38,0.2);
+  border-radius:14px;padding:20px;
+  text-align:center;margin-top:16px;
+}
+.failbox h3{font-size:16px;font-weight:700;color:#991b1b;margin-bottom:6px;}
+.failbox p{font-size:13px;color:#b91c1c;}
+.btnRetry{
+  background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+  color:#fff;font-family:"Plus Jakarta Sans",sans-serif;
+  font-weight:600;font-size:14px;padding:12px 24px;
+  border-radius:10px;border:none;cursor:pointer;margin-top:14px;
+  box-shadow:0 4px 12px rgba(16,185,129,0.3);
+}
+
+/* ─ CARTE 3D ─ */
+.cardsect{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:20px;}
+.vcwrap{perspective:1000px;cursor:pointer;user-select:none;width:100%;max-width:360px;}
+.vc{
+  width:100%;padding-bottom:63%;
+  border-radius:20px;position:relative;
+  transform-style:preserve-3d;
+  transition:transform .7s cubic-bezier(.4,0,.2,1);
+}
+.vc.flip{transform:rotateY(180deg);}
+.vc-f,.vc-b{
+  position:absolute;inset:0;border-radius:20px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  padding:20px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+}
+.vc-f{
+  background:linear-gradient(135deg,#064e3b 0%,#059669 60%,#10b981 100%);
+  box-shadow:0 20px 60px rgba(5,150,105,0.45);
+  border:1px solid rgba(255,255,255,0.15);
+}
+.vc-f::before{
+  content:"";position:absolute;top:-60px;right:-40px;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,0.07);
+}
+.vc-b{
+  background:linear-gradient(135deg,#052e26,#065f46);
+  transform:rotateY(180deg);
+  border:1px solid rgba(255,255,255,0.1);
+}
+.vcbank{font-weight:800;font-size:16px;color:#fff;letter-spacing:.5px;}
+.vctype{font-size:9px;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.vcchip{width:36px;height:26px;background:linear-gradient(135deg,#f0c040,#c0801a);border-radius:4px;}
+.vcnum{font-family:monospace;font-size:16px;letter-spacing:3px;color:rgba(255,255,255,.92);}
+.vcfoot{display:flex;justify-content:space-between;align-items:flex-end;}
+.vclbl{font-size:9px;color:rgba(255,255,255,.5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.vcval{font-size:13px;font-weight:600;color:#fff;letter-spacing:.5px;}
+.vcstripe{background:#111;height:38px;margin:-20px -24px 14px;}
+.vccvvr{display:flex;align-items:center;justify-content:flex-end;gap:10px;}
+.vccvvb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 14px;font-family:monospace;font-size:15px;color:#fff;letter-spacing:3px;}
+.vcbname{font-size:11px;color:rgba(255,255,255,.3);margin-top:auto;}
+.vchint{font-size:12px;color:var(--muted);text-align:center;}
+.ibancard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:16px;padding:16px 20px;
+  box-shadow:var(--shadow2);
+}
+.irow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(16,185,129,0.06);}
+.irow:last-child{border-bottom:none;}
+.ilbl{font-size:12px;color:var(--muted);}
+.ival{font-family:monospace;font-size:12px;font-weight:600;word-break:break-all;text-align:right;max-width:220px;color:var(--text);}
+
+/* ═══ FLOATING NAV — PILLS INDIVIDUELLES ═══ */
+.botnav{
+  position:fixed;bottom:16px;
+  left:50%;transform:translateX(-50%);
+  width:calc(100% - 32px);max-width:448px;
+  display:flex;justify-content:center;gap:8px;
+  z-index:100;
+}
+.nb{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:4px;padding:10px 0 11px;
+  background:var(--glass);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;cursor:pointer;
+  color:#9ca3af;
+  font-family:"Plus Jakarta Sans",sans-serif;
+  transition:all .25s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 4px 16px rgba(16,185,129,0.1),0 1px 0 rgba(255,255,255,0.9) inset;
+}
+.nb:hover{
+  background:#fff;
+  box-shadow:0 8px 24px rgba(16,185,129,0.18),0 1px 0 rgba(255,255,255,0.9) inset;
+  transform:translateY(-2px);
+}
+.nb.on{
+  color:var(--indigo);
+  background:#fff;
+  border-color:rgba(16,185,129,0.25);
+  box-shadow:0 8px 28px rgba(16,185,129,0.2),0 1px 0 rgba(255,255,255,0.9) inset;
+  transform:translateY(-2px);
+}
+.nb svg{width:20px;height:20px;}
+.nb span{font-size:10px;font-weight:700;letter-spacing:.2px;}
+
+/* ═══ MODALS ═══ */
+.mobg{
+  position:fixed;inset:0;
+  background:rgba(30,27,75,0.3);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  z-index:200;display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.mobg.on{opacity:1;pointer-events:all;}
+.mosheet{
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:28px 28px 0 0;
+  padding:12px 24px 48px;
+  width:100%;max-width:480px;
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  max-height:90vh;overflow-y:auto;position:relative;
+  box-shadow:0 -8px 40px rgba(16,185,129,0.15);
+}
+.mobg.on .mosheet{transform:translateY(0);}
+.mobar{width:40px;height:4px;background:rgba(16,185,129,0.15);border-radius:2px;margin:0 auto 20px;}
+.mox{
+  position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  width:36px;height:36px;
+  background:var(--red);border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:16px;
+  box-shadow:0 4px 12px rgba(220,38,38,.4);
+}
+.motitle{font-size:16px;font-weight:700;margin-bottom:20px;color:var(--text);}
+.mrow{display:flex;flex-direction:column;gap:3px;padding:14px 0;border-bottom:1px solid rgba(16,185,129,0.08);}
+.mrow:last-child{border-bottom:none;}
+.mrlbl{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;}
+.mrval{font-size:15px;font-weight:600;color:var(--text);}
+.btnOut{
+  width:100%;background:none;border:1.5px solid var(--red);color:var(--red);
+  font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;font-size:14px;
+  padding:13px;border-radius:10px;cursor:pointer;margin-top:20px;transition:all .2s;
+}
+.btnOut:hover{background:#fee2e2;}
+.imrow{padding:14px 0;border-bottom:1px solid rgba(16,185,129,0.08);}
+.imrow:last-child{border-bottom:none;}
+.imlbl{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.imval{font-family:monospace;font-size:15px;font-weight:700;word-break:break-all;color:var(--text);}
+
+/* DEMO BANNER */
+.demo-bar{
+  background:rgba(16,185,129,0.07);
+  border-bottom:1px solid rgba(16,185,129,0.12);
+  text-align:center;padding:7px 16px;
+  font-size:10px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--indigo2);
+}
+
+/* TOASTS */
+#toasts{position:fixed;top:72px;right:16px;z-index:9998;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:300px;}
+.toast{
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-left:4px solid var(--indigo);
+  border:1px solid rgba(255,255,255,0.95);
+  border-left:4px solid var(--indigo);
+  border-radius:12px;padding:12px 16px;
+  box-shadow:0 8px 24px rgba(16,185,129,0.15);
+  animation:sli .3s ease both;pointer-events:all;
+}
+.toast.ok{border-left-color:var(--green);}
+.toast.er{border-left-color:var(--red);}
+.toast-t{font-size:13px;font-weight:700;margin-bottom:2px;color:var(--text);}
+.toast-m{font-size:12px;color:var(--muted);}
+
+/* ANIMATIONS */
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes sli{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes fup{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+@keyframes shimmer{to{transform:translateX(300%);}}
+@keyframes gradientMove{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.fu{animation:fup .4s ease both;}
+
+/* ═══ GLASSY DASHBOARD ═══ */
+#wrap{max-width:100%;}
+.a-card{max-width:420px;}
+#appPage{width:100%;}
+.t-brand{display:flex;flex-direction:column;line-height:1.1;}
+.t-sub{font-size:9px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#9ca3af;}
+.bg-fx{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#fff;transition:background .5s;}
+.bg-fx i{position:absolute;display:block;border-radius:50%;filter:blur(90px);opacity:.5;transition:opacity .5s;}
+.bg-fx i:nth-child(1){width:560px;height:560px;top:-180px;left:-140px;background:radial-gradient(circle,#a7f3d0,transparent 70%);}
+.bg-fx i:nth-child(2){width:520px;height:520px;bottom:-200px;right:-160px;background:radial-gradient(circle,#6ee7b7,transparent 70%);opacity:.35;}
+.bg-fx i:nth-child(3){width:420px;height:420px;top:40%;left:55%;background:radial-gradient(circle,#d1fae5,transparent 70%);opacity:.55;}
+.topbar{background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-bottom:1px solid rgba(16,185,129,.12);}
+.content{width:100%;max-width:1080px;margin:0 auto;}
+.gcard,.txwrap,.formcard,.infocard,.confcard,.actsec,.ibancard,.prog-wrap{background:rgba(255,255,255,.55);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);border:1px solid rgba(255,255,255,.85);}
+.bal-card{background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(209,250,229,.55));backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 48px rgba(16,185,129,.16),inset 0 1px 0 rgba(255,255,255,.9);}
+.nb{background:rgba(255,255,255,.62);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.9);}
+.mosheet,.toast{background:rgba(255,255,255,.72);backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%);}
+
+/* Thème sombre */
+html[data-theme="dark"]{--text:#e8f7f0;--muted:#9ab0a8;--brd:rgba(255,255,255,.12);--glass:rgba(255,255,255,.06);--glass2:rgba(255,255,255,.04);--shadow:0 10px 36px rgba(0,0,0,.45);--shadow2:0 6px 20px rgba(0,0,0,.3);}
+html[data-theme="dark"] body{background:#060d0a;color:var(--text);}
+html[data-theme="dark"] .bg-fx{background:radial-gradient(1200px 600px at 20% 0%,#0b2018,#060d0a 60%);}
+html[data-theme="dark"] .bg-fx i{opacity:.22;}
+html[data-theme="dark"] .topbar{background:rgba(10,20,16,.55);border-bottom-color:rgba(255,255,255,.08);}
+html[data-theme="dark"] .gcard,html[data-theme="dark"] .txwrap,html[data-theme="dark"] .formcard,html[data-theme="dark"] .infocard,html[data-theme="dark"] .confcard,html[data-theme="dark"] .actsec,html[data-theme="dark"] .ibancard,html[data-theme="dark"] .prog-wrap{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.1);}
+html[data-theme="dark"] .bal-card{background:linear-gradient(135deg,rgba(16,185,129,.24),rgba(6,40,30,.5));border-color:rgba(255,255,255,.12);box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1);}
+html[data-theme="dark"] .nb{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:#8ea8a0;}
+html[data-theme="dark"] .nb.on,html[data-theme="dark"] .nb:hover{background:rgba(16,185,129,.18);color:#6ee7b7;border-color:rgba(110,231,183,.3);}
+html[data-theme="dark"] .ic-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);}
+html[data-theme="dark"] .ic-av{background:rgba(16,185,129,.16);}
+html[data-theme="dark"] .ic-btn svg{stroke:#a7f3d0;}
+html[data-theme="dark"] .a-card,html[data-theme="dark"] .mosheet,html[data-theme="dark"] .toast{background:rgba(18,32,26,.82);border-color:rgba(255,255,255,.1);}
+html[data-theme="dark"] .fg input,html[data-theme="dark"] .fg select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--text);}
+html[data-theme="dark"] .fg input::placeholder{color:#71857e;}
+html[data-theme="dark"] .act-btn{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#6ee7b7;}
+html[data-theme="dark"] .bal-amt,html[data-theme="dark"] .welcome,html[data-theme="dark"] .gc-val,html[data-theme="dark"] .txname,html[data-theme="dark"] .ptitle,html[data-theme="dark"] .crow strong,html[data-theme="dark"] .mrval,html[data-theme="dark"] .imval,html[data-theme="dark"] .prog-title,html[data-theme="dark"] .motitle{color:var(--text);}
+html[data-theme="dark"] .txempty,html[data-theme="dark"] .vchint,html[data-theme="dark"] .bal-sub,html[data-theme="dark"] .psub{color:var(--muted);}
+html[data-theme="dark"] .txi{border-bottom-color:rgba(255,255,255,.06);}
+html[data-theme="dark"] .mobar{background:rgba(255,255,255,.15);}
+html[data-theme="dark"] .msgb.e{background:rgba(220,38,38,.16);color:#fca5a5;border-color:rgba(220,38,38,.35);}
+html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.3);}
+
+@media (min-width:920px){
+  .content{padding:32px 36px 210px;}
+  #tabW.on{display:grid;grid-template-columns:1.08fr .92fr;grid-template-areas:"badge badge" "welcome welcome" "bal stats" "hist hist" "tx tx";align-items:start;column-gap:22px;}
+  #tabW .badge{grid-area:badge;justify-self:start;}
+  #welcomeTxt{grid-area:welcome;}
+  #tabW .bal-card{grid-area:bal;}
+  #tabW .grid2{grid-area:stats;margin-top:0;grid-template-columns:1fr;}
+  #tabW .slbl{grid-area:hist;margin-top:10px;}
+  #tabW .txwrap{grid-area:tx;}
+  .welcome{font-size:26px;}
+  .bal-amt{font-size:46px;}
+  .bal-card{padding:32px 30px;}
+  .gcard{padding:22px;}
+  .gc-val{font-size:24px;}
+  .txi{padding:16px 0;}
+  #tabVir,#tabCard{max-width:760px;}
+  .botnav{max-width:420px;bottom:24px;}
+}
+
+</style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="wrap">
+
+<!-- LOADING -->
+<div id="loadScreen">
+  <div class="load-ring">
+    <div class="load-logo">T</div>
+  </div>
+  <p id="loadMsg">Chargement...</p>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<!-- ═══ AUTH ═══ -->
+<div id="authPage" class="page">
+  <div class="a-logo-wrap"><span>T</span></div>
+  <div class="a-card">
+
+    <!-- CONNEXION -->
+    <div id="loginPanel">
+      <h2 id="tx-login-title">Connexion</h2>
+      <p class="sub" id="tx-login-sub">Accédez à votre espace sécurisé</p>
+      <div class="fg"><label id="tx-email2">Adresse e-mail</label><input type="email" id="lE" placeholder="votre@email.com" autocomplete="email"></div>
+      <div class="fg"><label id="tx-pin2">Code PIN</label><input type="password" id="lPin" placeholder="••••" maxlength="6" inputmode="numeric" autocomplete="current-password"></div>
+      <button class="btnMain" id="btnLog" onclick="doLogin()"><span id="tx-btn-login">Se connecter →</span></button>
+      <div id="msgLog" class="msgb"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="appPage" class="page" style="flex:1;">
+  <div class="topbar">
+    <div class="t-logo">
+      <div class="t-icon">T</div>
+      <div class="t-brand">
+        <span class="t-name">T-PRESTA</span>
+        <span class="t-sub">Espace client</span>
+      </div>
+    </div>
+    <div class="t-right">
+      <button class="ic-btn" id="themeBtn" onclick="toggleTheme()"></button>
+      <button class="ic-btn" onclick="addToast('','T-Presta',notifMsg())">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+      </button>
+      <button class="ic-btn ic-av" id="avBtn" onclick="openMo('moAcc')">
+        <span id="avTxt">?</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- TAB PORTEFEUILLE -->
+    <div class="tab on fu" id="tabW">
+      <div class="badge">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span id="tx-verified">Compte vérifié</span>
+      </div>
+      <p class="welcome" id="welcomeTxt">Bienvenue, <b id="wName">—</b></p>
+      <div class="bal-card">
+        <div class="bal-lbl">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span id="tx-solde">Solde disponible</span>
+        </div>
+        <div class="bal-amt" id="balAmt">0,00 €</div>
+        <p class="bal-sub" id="tx-account-sub">Compte pour tous vos besoins</p>
+        <div class="act-btns">
+          <button class="act-btn" onclick="openMo('moIban')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span id="tx-voir-iban">Voir mon IBAN</span>
+          </button>
+          <button class="act-btn" onclick="goTab('tabVir')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span id="tx-effectuer-vir">Virement</span>
+          </button>
+          <button class="act-btn" onclick="goTab('tabCard')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            <span id="tx-voir-carte">Carte virtuelle</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="gcard">
+          <div class="gc-lbl" id="tx-entrees">Entrées</div>
+          <div class="gc-val g" id="statIn">+ 0,00 €</div>
+        </div>
+        <div class="gcard">
+          <div class="gc-lbl" id="tx-sorties">Sorties</div>
+          <div class="gc-val r" id="statOut">- 0,00 €</div>
+        </div>
+      </div>
+
+      <div class="slbl">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span id="tx-historique">Historique des transactions</span>
+      </div>
+      <div class="txwrap" id="txWrap">
+        <div class="txempty" id="tx-no-tx">Aucune transaction pour le moment</div>
+      </div>
+    </div>
+
+    <!-- TAB VIREMENT -->
+    <div class="tab" id="tabVir">
+      <div class="vstep on" id="vs1">
+        <p class="ptitle" id="tx-vir-title">Effectuer un virement</p>
+        <p class="psub" id="tx-vir-sub">Virement international fictif</p>
+        <div class="infocard">
+          <p style="font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;" id="tx-solde2">Solde disponible</p>
+          <strong style="font-size:18px;color:var(--text);" id="virBal">0,00 €</strong>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:18px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span id="tx-vir-intl">Envoyer un virement international</span>
+        </div>
+        <div class="formcard">
+          <div class="fg"><label id="tx-montant-vir">Montant du virement</label><div class="amtwrap"><input type="number" id="vAmt" placeholder="0.00" min="1" step="0.01"><span class="eursign" id="vSign">€</span></div></div>
+          <div class="fg"><label id="tx-benef">Nom du bénéficiaire</label><input type="text" id="vName" placeholder=""></div>
+          <div class="fg"><label id="tx-iban-dest">IBAN / Numéro de Compte</label><input type="text" id="vIban" placeholder=""></div>
+          <div class="fg"><label id="tx-bic-dest">Code Banque (BIC / SWIFT)</label><input type="text" id="vBic" placeholder="BNPAFRPPXXX"></div>
+          <div class="fg"><label id="tx-nom-banque">Nom de la Banque</label><input type="text" id="vBank" placeholder=""></div>
+          <div class="fg" style="margin-bottom:0;"><label id="tx-raison">Raison du virement</label><input type="text" id="vRsn" placeholder=""></div>
+          <button class="btnMain" onclick="virGo2()" style="margin-top:16px;" id="tx-continuer">Continuer →</button>
+        </div>
+      </div>
+
+      <div class="vstep" id="vs2">
+        <p class="ptitle" id="tx-conf-title">Détails du virement en attente</p>
+        <p class="psub" id="tx-conf-sub">Vérifiez les informations avant de valider</p>
+        <div class="confcard" id="confBox"></div>
+        <div style="margin-bottom:14px;"><button class="btnRed" onclick="virBack()" id="tx-annuler">Annuler le virement →</button></div>
+        <div class="actsec">
+          <h4>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            <span id="tx-saisir-code">Veuillez saisir le code d'activation du virement</span>
+          </h4>
+          <div class="fg"><label id="tx-code-label">Code d'activation</label><input type="password" id="codeInp" placeholder="••••••••"></div>
+          <div id="codeMsg" class="msgb" style="margin-bottom:10px;"></div>
+          <button class="btnMain" onclick="virGo3()" id="tx-valider">Continuer →</button>
+        </div>
+      </div>
+
+      <div class="vstep" id="vs3">
+        <div class="prog-wrap fu">
+          <div class="prog-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <p class="prog-title" id="tx-transfert">Transfert en cours...</p>
+          <p class="prog-sub" id="tx-ne-fermez">Ne fermez pas cette page. Veuillez patienter.</p>
+          <div class="pbg"><div class="pfill" id="pfill"></div></div>
+          <p class="ppct" id="ppct">0%</p>
+          <div class="spinwrap" id="spinW"><div class="spinring"></div></div>
+          <p class="pstatus" id="pstatus"></p>
+          <div class="failbox" id="failbox">
+            <div style="width:48px;height:48px;background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </div>
+            <h3 id="tx-echoue">Virement échoué</h3>
+            <p id="tx-echoue-msg">Le transfert n'a pas pu être complété.</p>
+            <button class="btnRetry" onclick="virReset()" id="tx-reessayer">Réessayer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB CARTE -->
+    <div class="tab" id="tabCard">
+      <p class="ptitle" id="tx-carte-title">Carte virtuelle</p>
+      <p class="psub" id="tx-carte-sub">Cliquez sur la carte pour voir le CVV</p>
+      <div class="cardsect">
+        <div class="vcwrap" onclick="flipCard()">
+          <div class="vc" id="vcCard">
+            <div class="vc-f">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div><div class="vcbank">T-PRESTA</div><div class="vctype" id="tx-debit-card">Carte de débit virtuelle</div></div>
+                <div class="vcchip"></div>
+              </div>
+              <div class="vcnum" id="cNum">•••• •••• •••• ••••</div>
+              <div class="vcfoot">
+                <div><div class="vclbl" id="tx-titulaire">Titulaire</div><div class="vcval" id="cHolder">— —</div></div>
+                <div style="text-align:right;"><div class="vclbl" id="tx-expire">Expire</div><div class="vcval" id="cExp">••/••</div></div>
+              </div>
+            </div>
+            <div class="vc-b">
+              <div class="vcstripe"></div>
+              <div class="vccvvr">
+                <span style="font-size:10px;color:rgba(255,255,255,.5);">CVV</span>
+                <div class="vccvvb" id="cCvv">•••</div>
+              </div>
+              <div class="vcbname">T-Presta · DÉMO</div>
+            </div>
+          </div>
+        </div>
+        <p class="vchint" id="tx-flip">🔄 Cliquez pour retourner la carte</p>
+      </div>
+      <div class="ibancard">
+        <div class="irow"><span class="ilbl">IBAN</span><span class="ival" id="cIban">—</span></div>
+        <div class="irow"><span class="ilbl">BIC / SWIFT</span><span class="ival" id="cBic">—</span></div>
+        <div class="irow"><span class="ilbl" id="tx-type-compte">Type de compte</span><span class="ival" id="tx-compte-courant">Compte courant</span></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- FLOATING NAV — PILLS INDIVIDUELLES -->
+  <nav class="botnav">
+    <button class="nb on" id="nbW" onclick="goTab('tabW')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span id="tx-nav-portef">Portefeuille</span>
+    </button>
+    <button class="nb" id="nbV" onclick="goTab('tabVir')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span id="tx-nav-vir">Virement</span>
+    </button>
+    <button class="nb" id="nbC" onclick="goTab('tabCard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      <span id="tx-nav-carte">Carte</span>
+    </button>
+    <button class="nb" id="nbAcc" onclick="openMo('moAcc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="tx-nav-compte">Mon compte</span>
+    </button>
+  </nav>
+</div><!-- /appPage -->
+
+<!-- MODAL COMPTE -->
+<div class="mobg" id="moAcc" onclick="if(event.target===this)closeMo('moAcc')">
+  <div class="mosheet">
+    <button class="mox" onclick="closeMo('moAcc')">✕</button>
+    <div class="mobar"></div>
+    <p class="motitle" id="tx-vos-infos">■ Vos informations de compte :</p>
+    <div class="mrow"><span class="mrlbl" id="tx-type-label">Type de Compte</span><span class="mrval" id="tx-type-val">Compte courant</span></div>
+    <div class="mrow"><span class="mrlbl" id="tx-titulaire-label">Titulaire du Compte</span><span class="mrval" id="mName">—</span></div>
+    <div class="mrow"><span class="mrlbl" id="tx-pays-label">Pays de résidence</span><span class="mrval" id="mPays">—</span></div>
+    <div class="mrow"><span class="mrlbl" id="tx-adresse-label">Adresse de résidence</span><span class="mrval">N/A</span></div>
+    <div class="mrow"><span class="mrlbl" id="tx-email-label">Adresse e-mail</span><span class="mrval" id="mEmail">—</span></div>
+    <button class="btnOut" onclick="doLogout()" id="tx-deconnexion">Se déconnecter →</button>
+  </div>
+</div>
+
+<!-- MODAL IBAN -->
+<div class="mobg" id="moIban" onclick="if(event.target===this)closeMo('moIban')">
+  <div class="mosheet">
+    <div class="mobar"></div>
+    <p class="motitle" id="tx-coordonnees">Vos coordonnées bancaires</p>
+    <div class="imrow"><div class="imlbl">IBAN</div><div class="imval" id="mIban">—</div></div>
+    <div class="imrow"><div class="imlbl">BIC / SWIFT</div><div class="imval" id="mBic">—</div></div>
+    <div class="imrow"><div class="imlbl" id="tx-banque-label">Banque</div><div class="imval">T-Presta</div></div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script src="/New-t-prest/supabase-config.js"></script>
+<script>
+/* T-Presta — stockage Supabase (base de données réelle).
+   Les comptes et les transactions sont dans Supabase ; le navigateur ne garde
+   que la session en cours (sessionStorage) et la préférence de thème. */
+(function () {
+  "use strict";
+
+  var CFG = window.TP_SUPABASE || {};
+  var SB_URL = String(CFG.url || "").replace(/\/$/, "");
+  var SB_KEY = CFG.anonKey || "";
+  var ADMIN = { email: "admin@t-presta.app", mot_de_passe: "admin1234" };
+
+  /* ══ PAYS ══ */
+  var PAYS = [
+    {n:"Albanie",c:"AL"},{n:"Allemagne",c:"DE"},{n:"Andorre",c:"AD"},
+    {n:"Autriche",c:"AT"},{n:"Bélarus",c:"BY"},{n:"Belgique",c:"BE"},
+    {n:"Bosnie-Herzégovine",c:"BA"},{n:"Bulgarie",c:"BG"},{n:"Chypre",c:"CY"},
+    {n:"Croatie",c:"HR"},{n:"Danemark",c:"DK"},{n:"Espagne",c:"ES"},
+    {n:"Estonie",c:"EE"},{n:"Finlande",c:"FI"},{n:"France",c:"FR"},
+    {n:"Grèce",c:"GR"},{n:"Hongrie",c:"HU"},{n:"Irlande",c:"IE"},
+    {n:"Islande",c:"IS"},{n:"Italie",c:"IT"},{n:"Kosovo",c:"XK"},
+    {n:"Lettonie",c:"LV"},{n:"Liechtenstein",c:"LI"},{n:"Lituanie",c:"LT"},
+    {n:"Luxembourg",c:"LU"},{n:"Macédoine du Nord",c:"MK"},{n:"Malte",c:"MT"},
+    {n:"Moldavie",c:"MD"},{n:"Monaco",c:"MC"},{n:"Monténégro",c:"ME"},
+    {n:"Norvège",c:"NO"},{n:"Pays-Bas",c:"NL"},{n:"Pologne",c:"PL"},
+    {n:"Portugal",c:"PT"},{n:"République Tchèque",c:"CZ"},{n:"Roumanie",c:"RO"},
+    {n:"Royaume-Uni",c:"GB"},{n:"Saint-Marin",c:"SM"},{n:"Serbie",c:"RS"},
+    {n:"Slovaquie",c:"SK"},{n:"Slovénie",c:"SI"},{n:"Suède",c:"SE"},
+    {n:"Suisse",c:"CH"},{n:"Ukraine",c:"UA"},{n:"Vatican",c:"VA"}
+  ];
+
+  /* IBAN lengths per country code */
+  var IBAN_LEN = {AL:28,AD:24,AT:20,BY:28,BE:16,BA:20,BG:22,HR:21,CY:28,CZ:24,DK:18,EE:20,FI:18,FR:27,DE:22,GR:27,HU:28,IE:22,IS:26,IT:27,XK:20,LV:21,LI:21,LT:20,LU:20,MK:19,MT:31,MD:24,MC:27,ME:22,NO:15,NL:18,PL:28,PT:25,CZ:24,RO:24,GB:22,SM:27,RS:22,SK:24,SI:19,SE:24,CH:21,UA:29,VA:22};
+
+  /* Langues traduites dans l'interface (24 langues). */
+  var LANGS = [
+    {v:"fr",l:"Français"},{v:"en",l:"English"},{v:"de",l:"Deutsch"},
+    {v:"es",l:"Español"},{v:"it",l:"Italiano"},{v:"pt",l:"Português"},
+    {v:"nl",l:"Nederlands"},{v:"pl",l:"Polski"},{v:"ro",l:"Română"},
+    {v:"cs",l:"Čeština"},{v:"hu",l:"Magyar"},{v:"sv",l:"Svenska"},
+    {v:"el",l:"Ελληνικά"},{v:"da",l:"Dansk"},{v:"fi",l:"Suomi"},
+    {v:"sk",l:"Slovenčina"},{v:"hr",l:"Hrvatski"},{v:"bg",l:"Български"},
+    {v:"no",l:"Norsk"},{v:"sr",l:"Српски"},{v:"sl",l:"Slovenščina"},
+    {v:"et",l:"Eesti"},{v:"lv",l:"Latviešu"},{v:"lt",l:"Lietuvių"}
+  ];
+
+  /* Devise choisie à la création du compte (une seule devise par compte) */
+  var DEVISES = [
+    {c:"EUR",s:"€",l:"Euro"},{c:"USD",s:"$",l:"Dollar américain"},
+    {c:"GBP",s:"£",l:"Livre sterling"},{c:"CHF",s:"CHF",l:"Franc suisse"},
+    {c:"CZK",s:"Kč",l:"Couronne tchèque"},{c:"PLN",s:"zł",l:"Zloty polonais"},
+    {c:"SEK",s:"kr",l:"Couronne suédoise"},{c:"NOK",s:"kr",l:"Couronne norvégienne"},
+    {c:"DKK",s:"kr",l:"Couronne danoise"},{c:"CAD",s:"$",l:"Dollar canadien"}
+  ];
+
+  /* ══ GENERATEURS ══ */
+  function rnd(n){return Array.from({length:n},function(){return Math.floor(Math.random()*10);}).join("");}
+  function rL(){return String.fromCharCode(65+Math.floor(Math.random()*26));}
+  function uid(){return "u"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+  function mod97(str){
+    var rest=0;
+    for(var i=0;i<str.length;i++){rest=(rest*10+parseInt(str.charAt(i),10))%97;}
+    return rest;
+  }
+  function ibanDigits(s){
+    var out="";
+    for(var i=0;i<s.length;i++){
+      var ch=s.charAt(i);
+      if(ch>="A"&&ch<="Z")out+=String(ch.charCodeAt(0)-55);
+      else out+=ch;
+    }
+    return out;
+  }
+
+  /* IBAN avec clé de contrôle valide (mod 97) */
+  function genIBAN(cc){
+    var len=IBAN_LEN[cc]||22;
+    var bban="";
+    for(var i=0;i<len-4;i++)bban+=Math.floor(Math.random()*10).toString();
+    var check=String(98-mod97(ibanDigits(bban+cc+"00")));
+    if(check.length<2)check="0"+check;
+    return (cc+check+bban).replace(/(.{4})/g,"$1 ").trim();
+  }
+
+  function genBIC(cc){return "TPR"+rL()+rL()+cc+(Math.random()>0.5?"2":"3")+rnd(1)+"XXX";}
+  function genCard(){return [rnd(4),rnd(4),rnd(4),rnd(4)].join(" ");}
+  function genExp(){var y=(new Date().getFullYear()+3)%100;return String(Math.floor(Math.random()*12)+1).padStart(2,"0")+"/"+String(y).padStart(2,"0");}
+  function genCVV(){return rnd(3);}
+
+  /* ══ ACCÈS SUPABASE (fonctions RPC) ══ */
+  function rpc(fn, args){
+    return fetch(SB_URL + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(args || {})
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        if (!res.ok) throw new Error(txt || ("HTTP " + res.status));
+        return txt ? JSON.parse(txt) : null;
+      });
+    });
+  }
+
+  function makeUser(o){
+    return {
+      id:o.id||uid(),
+      prenom:o.prenom,nom:o.nom,email:String(o.email||"").trim().toLowerCase(),
+      code_pin:o.code_pin,mot_de_passe:o.mot_de_passe||"",
+      code_activation:o.code_activation||"",
+      solde:Number(o.solde)||0,devise:o.devise||"EUR",
+      pays:o.pays||"",langue:o.langue||"fr",
+      iban:o.iban||genIBAN(o.cc||"FR"),bic:o.bic||genBIC(o.cc||"FR"),
+      card_number:o.card_number||genCard(),card_expiry:o.card_expiry||genExp(),
+      card_cvv:o.card_cvv||genCVV(),
+      created_at:o.created_at||new Date().toISOString()
+    };
+  }
+  function daysAgo(n,h){
+    var d=new Date();
+    d.setDate(d.getDate()-n);
+    d.setHours(h||10,15,0,0);
+    return d.toISOString();
+  }
+
+  /* Délai avant qu'un virement « en cours » ne passe « échoué » (5 min). */
+  var FAIL_DELAY = 5 * 60 * 1000;
+
+  var SESS_CLIENT="tpresta.session", SESS_ADMIN="tpresta.admin";
+
+  /* ══ API ══ */
+  var Store={
+    ADMIN:ADMIN,PAYS:PAYS,LANGS:LANGS,DEVISES:DEVISES,
+    FAIL_DELAY:FAIL_DELAY,
+    genIBAN:genIBAN,genBIC:genBIC,genCard:genCard,genExp:genExp,genCVV:genCVV,
+
+    symbol:function(devise){
+      for(var i=0;i<DEVISES.length;i++)if(DEVISES[i].c===devise)return DEVISES[i].s;
+      return devise||"€";
+    },
+    login:function(email,pin){
+      return rpc("tp_login",{p_email:String(email||"").trim().toLowerCase(),p_pin:String(pin||"")});
+    },
+    findUser:function(id){
+      return rpc("tp_get_account",{p_id:id});
+    },
+    users:function(){
+      return rpc("tp_list_accounts",{p_token:Store.adminToken()});
+    },
+    createUser:function(data,montantInitial){
+      var u=makeUser(data);
+      return rpc("tp_create_account",{p_token:Store.adminToken(),p_user:u,p_initial:Number(montantInitial)||0})
+        .then(function(res){
+          if(res&&res.error)return res;
+          return {user:res.user};
+        });
+    },
+    transactions:function(userId){
+      return rpc("tp_settle",{}).then(function(){
+        return rpc("tp_transactions",{p_user_id:userId});
+      });
+    },
+    addTransaction:function(tx){
+      return rpc("tp_add_transaction",{p_token:Store.adminToken(),p_tx:tx});
+    },
+    settle:function(){
+      return rpc("tp_settle",{});
+    },
+    transfer:function(userId,data){
+      return rpc("tp_transfer",{
+        p_user_id:userId,
+        p_montant:Number(data.montant),
+        p_beneficiaire:data.beneficiaire||"",
+        p_raison:data.raison||""
+      });
+    },
+    seedDemo:function(){
+      var camille=null;
+      return Store.createUser({
+        id:"u_demo_eur",prenom:"Camille",nom:"Dubois",email:"client@t-presta.app",
+        code_pin:"1234",mot_de_passe:"demo1234",code_activation:"123456",
+        solde:2500,devise:"EUR",pays:"France",langue:"fr",cc:"FR",
+        created_at:daysAgo(42)
+      },2500).then(function(r){
+        camille=r.user;
+        return Store.createUser({
+          id:"u_demo_czk",prenom:"Jakub",nom:"Novák",email:"jakub@t-presta.app",
+          code_pin:"4321",mot_de_passe:"demo1234",code_activation:"654321",
+          solde:48000,devise:"CZK",pays:"République Tchèque",langue:"en",cc:"CZ",
+          created_at:daysAgo(21)
+        },48000);
+      }).then(function(){
+        return Store.addTransaction({id:"t2",user_id:camille.id,type:"sortie",montant:149.9,beneficiaire:"Atelier Lumen",raison:"Facture 2024-118",statut:"completed",created_at:daysAgo(12,14)});
+      }).then(function(){
+        return Store.addTransaction({id:"t3",user_id:camille.id,type:"entree",montant:620,beneficiaire:"Studio Mars",raison:"Prestation graphique",statut:"completed",created_at:daysAgo(4,11)});
+      });
+    },
+    reset:function(){
+      var info=Store.adminInfo();
+      return rpc("tp_reset",{p_token:Store.adminToken()}).then(function(){
+        if(info && info.email === "admin@t-presta.app") return Store.seedDemo();
+      });
+    },
+
+    session:function(){
+      try{return window.sessionStorage.getItem(SESS_CLIENT);}catch(e){return null;}
+    },
+    setSession:function(id){
+      try{window.sessionStorage.setItem(SESS_CLIENT,id);}catch(e){}
+    },
+    clearSession:function(){
+      try{window.sessionStorage.removeItem(SESS_CLIENT);}catch(e){}
+    },
+    adminInfo:function(){
+      try{return JSON.parse(window.sessionStorage.getItem(SESS_ADMIN)||"null");}catch(e){return null;}
+    },
+    adminToken:function(){
+      var i=Store.adminInfo();
+      return (i && i.token) || "";
+    },
+    adminIn:function(){ return !!Store.adminToken(); },
+    adminLogin:function(email,pwd){
+      return rpc("tp_admin_login",{p_email:String(email||"").trim().toLowerCase(),p_password:String(pwd||"")}).then(function(res){
+        if(!res || res.error || !res.token) return res || {error:"Identifiants administrateur incorrects."};
+        try{window.sessionStorage.setItem(SESS_ADMIN,JSON.stringify({token:res.token,email:res.admin.email,label:res.admin.label}));}catch(e){}
+        return res;
+      });
+    },
+    adminMe:function(){
+      var tk=Store.adminToken();
+      if(!tk) return Promise.resolve(null);
+      return rpc("tp_admin_me",{p_token:tk}).then(function(a){
+        if(!a){Store.adminOut(); return null;}
+        return a;
+      }).catch(function(){return null;});
+    },
+    adminOut:function(){
+      var tk=Store.adminToken();
+      if(tk) rpc("tp_admin_logout",{p_token:tk}).catch(function(){});
+      try{window.sessionStorage.removeItem(SESS_ADMIN);}catch(e){}
+    }
+  };
+
+  window.DemoStore=Store;
+})();
+
+</script>
+<script>
+/* Traductions reprises du fichier d'origine (fr, en, de, es, it).
+   Les autres langues retombent sur l'anglais, comme dans l'original. */
+window.TP_TX = {
+  fr:{reg_title:"Créer un compte",reg_sub:"Rejoignez T-Presta — Votre espace bancaire",prenom:"Prénom",nom:"Nom",email:"Adresse e-mail",pin:"Code PIN (4-6 chiffres)",pwd:"Mot de passe",pwd2:"Confirmer",code_act:"Code d'activation",warn:"Conservez précieusement ce code. Il sera requis pour valider tout virement. Ne le partagez JAMAIS avec personne.",montant:"Montant initial (€)",pays:"Pays",langue:"Langue",btn_reg:"Créer mon compte",sw_reg:"Déjà un compte ?",sw_reg_a:"Se connecter",login_title:"Connexion",login_sub:"Accédez à votre espace sécurisé",email2:"Adresse e-mail",pin2:"Code PIN",btn_login:"Se connecter →",sw_login:"Pas de compte ?",sw_login_a:"S'inscrire",demo:"Application de démonstration — Solde & transactions 100% fictifs",verified:"Compte vérifié",solde:"Solde disponible",account_sub:"Compte pour tous vos besoins",voir_iban:"Voir mon IBAN",effectuer_vir:"Virement",voir_carte:"Carte virtuelle",entrees:"Entrées",sorties:"Sorties",historique:"Historique des transactions",no_tx:"Aucune transaction pour le moment",vir_title:"Effectuer un virement",vir_sub:"Virement international fictif",solde2:"Solde disponible",vir_intl:"Envoyer un virement international",montant_vir:"Montant du virement",benef:"Nom du bénéficiaire",iban_dest:"IBAN / Numéro de Compte",bic_dest:"Code Banque (BIC / SWIFT)",nom_banque:"Nom de la Banque",raison:"Raison du virement",continuer:"Continuer →",conf_title:"Détails du virement en attente",conf_sub:"Vérifiez les informations avant de valider",annuler:"Annuler le virement →",saisir_code:"Veuillez saisir le code d'activation du virement",code_label:"Code d'activation",valider:"Continuer →",transfert:"Transfert en cours...",ne_fermez:"Ne fermez pas cette page. Veuillez patienter.",echoue:"Virement échoué",echoue_msg:"Le transfert n'a pas pu être complété.",reessayer:"Réessayer",carte_title:"Carte virtuelle",carte_sub:"Cliquez sur la carte pour voir le CVV",debit_card:"Carte de débit virtuelle",titulaire:"Titulaire",expire:"Expire",flip:"Cliquez pour retourner la carte",type_compte:"Type de compte",compte_courant:"Compte courant",nav_portef:"Portefeuille",nav_vir:"Virement",nav_carte:"Carte",nav_compte:"Mon compte",vos_infos:"■ Vos informations de compte :",type_label:"Type de Compte",type_val:"Compte courant",titulaire_label:"Titulaire du Compte",pays_label:"Pays de résidence",adresse_label:"Adresse de résidence",email_label:"Adresse e-mail",deconnexion:"Se déconnecter →",coordonnees:"Vos coordonnées bancaires",banque_label:"Banque",notif:"Aucune nouvelle notification.",statuses:["Initialisation...","Connexion au réseau bancaire...","Vérification des coordonnées...","Authentification sécurisée...","Traitement en cours...","Validation des données...","Transfert des fonds...","Confirmation en attente..."],wait_confirm:"En attente de confirmation...",demo_hint:"Démo : client@t-presta.app · PIN 1234 · code 123456"},
+  en:{reg_title:"Create an account",reg_sub:"Join T-Presta — Your banking space",prenom:"First name",nom:"Last name",email:"Email address",pin:"PIN code (4-6 digits)",pwd:"Password",pwd2:"Confirm",code_act:"Activation code",warn:"Keep this code safe. It is required to validate any transfer. NEVER share it with anyone.",montant:"Initial amount (€)",pays:"Country",langue:"Language",btn_reg:"Create my account",sw_reg:"Already have an account?",sw_reg_a:"Log in",login_title:"Login",login_sub:"Access your secure space",email2:"Email address",pin2:"PIN code",btn_login:"Log in →",sw_login:"No account?",sw_login_a:"Sign up",demo:"Demo application — Balance & transactions 100% fictitious",verified:"Verified account",solde:"Available balance",account_sub:"Account for all your needs",voir_iban:"See my IBAN",effectuer_vir:"Transfer",voir_carte:"Virtual card",entrees:"Income",sorties:"Expenses",historique:"Transaction history",no_tx:"No transactions yet",vir_title:"Make a transfer",vir_sub:"Fictitious international transfer",solde2:"Available balance",vir_intl:"Send an international transfer",montant_vir:"Transfer amount",benef:"Beneficiary name",iban_dest:"IBAN / Account number",bic_dest:"Bank code (BIC / SWIFT)",nom_banque:"Bank name",raison:"Transfer reason",continuer:"Continue →",conf_title:"Pending transfer details",conf_sub:"Check the information before validating",annuler:"Cancel transfer →",saisir_code:"Please enter the transfer activation code",code_label:"Activation code",valider:"Continue →",transfert:"Transfer in progress...",ne_fermez:"Do not close this page. Please wait.",echoue:"Transfer failed",echoue_msg:"The transfer could not be completed.",reessayer:"Try again",carte_title:"Virtual card",carte_sub:"Click on the card to see the CVV",debit_card:"Virtual debit card",titulaire:"Holder",expire:"Expires",flip:"Click to flip the card",type_compte:"Account type",compte_courant:"Current account",nav_portef:"Portfolio",nav_vir:"Transfer",nav_carte:"Card",nav_compte:"My account",vos_infos:"■ Your account information:",type_label:"Account Type",type_val:"Current account",titulaire_label:"Account Holder",pays_label:"Country of residence",adresse_label:"Residential address",email_label:"Email address",deconnexion:"Log out →",coordonnees:"Your bank details",banque_label:"Bank",notif:"No new notifications.",statuses:["Initializing...","Connecting to banking network...","Verifying coordinates...","Secure authentication...","Processing...","Validating data...","Transferring funds...","Waiting for confirmation..."],wait_confirm:"Waiting for confirmation...",demo_hint:"Demo: client@t-presta.app · PIN 1234 · code 123456"},
+  de:{reg_title:"Konto erstellen",reg_sub:"T-Presta beitreten",prenom:"Vorname",nom:"Nachname",email:"E-Mail-Adresse",pin:"PIN-Code (4-6 Ziffern)",pwd:"Passwort",pwd2:"Bestätigen",code_act:"Aktivierungscode",warn:"Bewahren Sie diesen Code sorgfältig auf. Er wird zur Bestätigung jeder Überweisung benötigt. Teilen Sie ihn NIEMALS mit jemandem.",montant:"Anfangsbetrag (€)",pays:"Land",langue:"Sprache",btn_reg:"Konto erstellen",sw_reg:"Bereits ein Konto?",sw_reg_a:"Anmelden",login_title:"Anmeldung",login_sub:"Zugang zu Ihrem sicheren Bereich",email2:"E-Mail-Adresse",pin2:"PIN-Code",btn_login:"Anmelden →",sw_login:"Kein Konto?",sw_login_a:"Registrieren",demo:"Demo-Anwendung — Guthaben & Transaktionen 100% fiktiv",verified:"Verifiziertes Konto",solde:"Verfügbares Guthaben",account_sub:"Konto für alle Ihre Bedürfnisse",voir_iban:"Meine IBAN anzeigen",effectuer_vir:"Überweisung",voir_carte:"Virtuelle Karte",entrees:"Einnahmen",sorties:"Ausgaben",historique:"Transaktionsverlauf",no_tx:"Noch keine Transaktionen",vir_title:"Überweisung durchführen",vir_sub:"Fiktive internationale Überweisung",solde2:"Verfügbares Guthaben",vir_intl:"Internationale Überweisung senden",montant_vir:"Überweisungsbetrag",benef:"Empfängername",iban_dest:"IBAN / Kontonummer",bic_dest:"Bankcode (BIC / SWIFT)",nom_banque:"Bankname",raison:"Überweisungsgrund",continuer:"Weiter →",conf_title:"Details der ausstehenden Überweisung",conf_sub:"Überprüfen Sie die Informationen",annuler:"Überweisung abbrechen →",saisir_code:"Bitte Aktivierungscode eingeben",code_label:"Aktivierungscode",valider:"Weiter →",transfert:"Überweisung läuft...",ne_fermez:"Schließen Sie diese Seite nicht.",echoue:"Überweisung fehlgeschlagen",echoue_msg:"Die Überweisung konnte nicht abgeschlossen werden.",reessayer:"Erneut versuchen",carte_title:"Virtuelle Karte",carte_sub:"Klicken Sie auf die Karte, um den CVV zu sehen",debit_card:"Virtuelle Debitkarte",titulaire:"Inhaber",expire:"Läuft ab",flip:"Klicken zum Umdrehen",type_compte:"Kontotyp",compte_courant:"Girokonto",nav_portef:"Portfolio",nav_vir:"Überweisung",nav_carte:"Karte",nav_compte:"Mein Konto",vos_infos:"■ Ihre Kontoinformationen:",type_label:"Kontotyp",type_val:"Girokonto",titulaire_label:"Kontoinhaber",pays_label:"Wohnsitzland",adresse_label:"Wohnadresse",email_label:"E-Mail-Adresse",deconnexion:"Abmelden →",coordonnees:"Ihre Bankdaten",banque_label:"Bank",notif:"Keine neuen Benachrichtigungen.",statuses:["Initialisierung...","Verbindung zum Bankennetz...","Koordinaten prüfen...","Sichere Authentifizierung...","Verarbeitung...","Daten validieren...","Geld überweisen...","Bestätigung abwarten..."],wait_confirm:"Warte auf Bestätigung...",demo_hint:"Demo: client@t-presta.app · PIN 1234 · Code 123456"},
+  es:{reg_title:"Crear una cuenta",reg_sub:"Únase a T-Presta",prenom:"Nombre",nom:"Apellido",email:"Correo electrónico",pin:"Código PIN (4-6 dígitos)",pwd:"Contraseña",pwd2:"Confirmar",code_act:"Código de activación",warn:"Guarde este código con cuidado. Se requiere para validar cualquier transferencia. NUNCA lo comparta con nadie.",montant:"Monto inicial (€)",pays:"País",langue:"Idioma",btn_reg:"Crear mi cuenta",sw_reg:"¿Ya tiene cuenta?",sw_reg_a:"Iniciar sesión",login_title:"Inicio de sesión",login_sub:"Acceda a su espacio seguro",email2:"Correo electrónico",pin2:"Código PIN",btn_login:"Iniciar sesión →",sw_login:"¿Sin cuenta?",sw_login_a:"Registrarse",demo:"Aplicación de demostración — Saldo y transacciones 100% ficticios",verified:"Cuenta verificada",solde:"Saldo disponible",account_sub:"Cuenta para todas sus necesidades",voir_iban:"Ver mi IBAN",effectuer_vir:"Transferencia",voir_carte:"Tarjeta virtual",entrees:"Ingresos",sorties:"Gastos",historique:"Historial de transacciones",no_tx:"Sin transacciones por ahora",vir_title:"Realizar una transferencia",vir_sub:"Transferencia internacional ficticia",solde2:"Saldo disponible",vir_intl:"Enviar transferencia internacional",montant_vir:"Monto de transferencia",benef:"Nombre del beneficiario",iban_dest:"IBAN / Número de cuenta",bic_dest:"Código bancario (BIC / SWIFT)",nom_banque:"Nombre del banco",raison:"Motivo de transferencia",continuer:"Continuar →",conf_title:"Detalles de transferencia pendiente",conf_sub:"Verifique la información antes de validar",annuler:"Cancelar transferencia →",saisir_code:"Ingrese el código de activación",code_label:"Código de activación",valider:"Continuar →",transfert:"Transferencia en curso...",ne_fermez:"No cierre esta página. Por favor espere.",echoue:"Transferencia fallida",echoue_msg:"La transferencia no pudo completarse.",reessayer:"Reintentar",carte_title:"Tarjeta virtual",carte_sub:"Haga clic en la tarjeta para ver el CVV",debit_card:"Tarjeta de débito virtual",titulaire:"Titular",expire:"Vence",flip:"Clic para voltear la tarjeta",type_compte:"Tipo de cuenta",compte_courant:"Cuenta corriente",nav_portef:"Cartera",nav_vir:"Transferencia",nav_carte:"Tarjeta",nav_compte:"Mi cuenta",vos_infos:"■ Su información de cuenta:",type_label:"Tipo de cuenta",type_val:"Cuenta corriente",titulaire_label:"Titular de la cuenta",pays_label:"País de residencia",adresse_label:"Dirección de residencia",email_label:"Correo electrónico",deconnexion:"Cerrar sesión →",coordonnees:"Sus datos bancarios",banque_label:"Banco",notif:"Sin nuevas notificaciones.",statuses:["Inicializando...","Conectando a la red bancaria...","Verificando coordenadas...","Autenticación segura...","Procesando...","Validando datos...","Transfiriendo fondos...","Esperando confirmación..."],wait_confirm:"Esperando confirmación...",demo_hint:"Demo: client@t-presta.app · PIN 1234 · código 123456"},
+  it:{reg_title:"Crea un account",reg_sub:"Unisciti a T-Presta",prenom:"Nome",nom:"Cognome",email:"Indirizzo email",pin:"Codice PIN (4-6 cifre)",pwd:"Password",pwd2:"Conferma",code_act:"Codice di attivazione",warn:"Conserva questo codice con cura. È necessario per convalidare qualsiasi bonifico. Non condividerlo MAI con nessuno.",montant:"Importo iniziale (€)",pays:"Paese",langue:"Lingua",btn_reg:"Crea il mio account",sw_reg:"Hai già un account?",sw_reg_a:"Accedi",login_title:"Accesso",login_sub:"Accedi al tuo spazio sicuro",email2:"Indirizzo email",pin2:"Codice PIN",btn_login:"Accedi →",sw_login:"Nessun account?",sw_login_a:"Registrati",demo:"Applicazione demo — Saldo e transazioni 100% fittizi",verified:"Account verificato",solde:"Saldo disponibile",account_sub:"Conto per tutte le tue esigenze",voir_iban:"Vedi il mio IBAN",effectuer_vir:"Bonifico",voir_carte:"Carta virtuale",entrees:"Entrate",sorties:"Uscite",historique:"Storico transazioni",no_tx:"Nessuna transazione per ora",vir_title:"Effettua un bonifico",vir_sub:"Bonifico internazionale fittizio",solde2:"Saldo disponibile",vir_intl:"Invia un bonifico internazionale",montant_vir:"Importo del bonifico",benef:"Nome del beneficiario",iban_dest:"IBAN / Numero di conto",bic_dest:"Codice banca (BIC / SWIFT)",nom_banque:"Nome della banca",raison:"Causale del bonifico",continuer:"Continua →",conf_title:"Dettagli bonifico in attesa",conf_sub:"Verifica le informazioni prima di confermare",annuler:"Annulla il bonifico →",saisir_code:"Inserisci il codice di attivazione",code_label:"Codice di attivazione",valider:"Continua →",transfert:"Bonifico in corso...",ne_fermez:"Non chiudere questa pagina.",echoue:"Bonifico fallito",echoue_msg:"Il bonifico non ha potuto essere completato.",reessayer:"Riprova",carte_title:"Carta virtuale",carte_sub:"Clicca sulla carta per vedere il CVV",debit_card:"Carta di debito virtuale",titulaire:"Titolare",expire:"Scade",flip:"Clicca per girare la carta",type_compte:"Tipo di conto",compte_courant:"Conto corrente",nav_portef:"Portafoglio",nav_vir:"Bonifico",nav_carte:"Carta",nav_compte:"Il mio conto",vos_infos:"■ Le tue informazioni sul conto:",type_label:"Tipo di conto",type_val:"Conto corrente",titulaire_label:"Titolare del conto",pays_label:"Paese di residenza",adresse_label:"Indirizzo di residenza",email_label:"Indirizzo email",deconnexion:"Disconnetti →",coordonnees:"Le tue coordinate bancarie",banque_label:"Banca",notif:"Nessuna nuova notifica.",statuses:["Inizializzazione...","Connessione alla rete bancaria...","Verifica delle coordinate...","Autenticazione sicura...","Elaborazione...","Validazione dati...","Trasferimento fondi...","Conferma in attesa..."],wait_confirm:"In attesa di conferma...",demo_hint:"Demo: client@t-presta.app · PIN 1234 · codice 123456"}
+};
+(function () {
+  var TX = window.TP_TX;
+  var viaLangs = ["fr","en","de","es","it","pt","nl","pl","ro","cs","hu","sv","el","da","fi","sk","hr","bg","no","sr","sl","et","lv","lt"];
+  viaLangs.forEach(function (l) { if (!TX[l]) TX[l] = Object.assign({}, TX.en); });
+
+  /* Statuts des virements (débit immédiat, échec après 5 minutes). */
+  var extra = {
+    fr:{statut_en_cours:"En cours",statut_echoue:"Échoué",vir_pending:"Virement en cours",vir_pending_msg:"Le virement est en cours.",vir_refund:"Le montant a été recrédité sur votre compte."},
+    en:{statut_en_cours:"Pending",statut_echoue:"Failed",vir_pending:"Transfer in progress",vir_pending_msg:"The transfer is in progress.",vir_refund:"The amount has been refunded to your account."},
+    de:{statut_en_cours:"In Bearbeitung",statut_echoue:"Fehlgeschlagen",vir_pending:"Überweisung in Bearbeitung",vir_pending_msg:"Die Überweisung ist in Bearbeitung.",vir_refund:"Der Betrag wurde Ihrem Konto wieder gutgeschrieben."},
+    es:{statut_en_cours:"En curso",statut_echoue:"Fallida",vir_pending:"Transferencia en curso",vir_pending_msg:"La transferencia está en curso.",vir_refund:"El importe se ha abonado de nuevo en su cuenta."},
+    it:{statut_en_cours:"In corso",statut_echoue:"Fallito",vir_pending:"Bonifico in corso",vir_pending_msg:"Il bonifico è in corso.",vir_refund:"L'importo è stato riaccreditato sul tuo conto."}
+  };
+  Object.keys(extra).forEach(function (l) { Object.assign(TX[l], extra[l]); });
+
+  /* Messages d'interface : validation, toasts et libellés de l'historique. */
+  var ui = {
+    fr:{loading_ready:"Connexion établie",welcome:"Bonjour,",err_fill_all:"Veuillez remplir tous les champs.",err_bad_login:"E-mail ou code PIN incorrect.",err_missing_title:"Champs manquants",err_insufficient_title:"Solde insuffisant",err_insufficient:"Le montant dépasse votre solde.",err_invalid_amount:"Montant invalide.",err_no_account:"Compte introuvable.",err_code_required:"Veuillez entrer le code d'activation.",err_code_invalid:"Code d'activation incorrect.",tx_in:"Virement reçu de",tx_out:"Virement",tx_initial:"Dépôt initial",tx_refund:"Virement échoué — remboursement",theme_toggle:"Changer de thème"},
+    en:{loading_ready:"Connection established",welcome:"Hello,",err_fill_all:"Please fill in all fields.",err_bad_login:"Incorrect email or PIN code.",err_missing_title:"Missing fields",err_insufficient_title:"Insufficient balance",err_insufficient:"The amount exceeds your balance.",err_invalid_amount:"Invalid amount.",err_no_account:"Account not found.",err_code_required:"Please enter the activation code.",err_code_invalid:"Incorrect activation code.",tx_in:"Transfer received from",tx_out:"Transfer",tx_initial:"Initial deposit",tx_refund:"Failed transfer — refund",theme_toggle:"Toggle theme"},
+    de:{loading_ready:"Verbindung hergestellt",welcome:"Hallo,",err_fill_all:"Bitte füllen Sie alle Felder aus.",err_bad_login:"E-Mail oder PIN-Code falsch.",err_missing_title:"Fehlende Felder",err_insufficient_title:"Unzureichendes Guthaben",err_insufficient:"Der Betrag übersteigt Ihr Guthaben.",err_invalid_amount:"Ungültiger Betrag.",err_no_account:"Konto nicht gefunden.",err_code_required:"Bitte geben Sie den Aktivierungscode ein.",err_code_invalid:"Falscher Aktivierungscode.",tx_in:"Überweisung erhalten von",tx_out:"Überweisung",tx_initial:"Ersteinzahlung",tx_refund:"Fehlgeschlagene Überweisung — Rückerstattung",theme_toggle:"Design wechseln"},
+    es:{loading_ready:"Conexión establecida",welcome:"Hola,",err_fill_all:"Rellene todos los campos.",err_bad_login:"Correo o código PIN incorrecto.",err_missing_title:"Campos incompletos",err_insufficient_title:"Saldo insuficiente",err_insufficient:"El importe supera su saldo.",err_invalid_amount:"Importe no válido.",err_no_account:"Cuenta no encontrada.",err_code_required:"Introduzca el código de activación.",err_code_invalid:"Código de activación incorrecto.",tx_in:"Transferencia recibida de",tx_out:"Transferencia",tx_initial:"Depósito inicial",tx_refund:"Transferencia fallida — reembolso",theme_toggle:"Cambiar tema"},
+    it:{loading_ready:"Connessione stabilita",welcome:"Ciao,",err_fill_all:"Compila tutti i campi.",err_bad_login:"Email o codice PIN errato.",err_missing_title:"Campi mancanti",err_insufficient_title:"Saldo insufficiente",err_insufficient:"L'importo supera il tuo saldo.",err_invalid_amount:"Importo non valido.",err_no_account:"Conto non trovato.",err_code_required:"Inserisci il codice di attivazione.",err_code_invalid:"Codice di attivazione errato.",tx_in:"Bonifico ricevuto da",tx_out:"Bonifico",tx_initial:"Deposito iniziale",tx_refund:"Bonifico fallito — rimborso",theme_toggle:"Cambia tema"}
+  };
+  Object.keys(ui).forEach(function (l) { Object.assign(TX[l], ui[l]); });
+})();
+
+</script>
+<script src="/New-t-prest/i18n-a.js"></script>
+<script src="/New-t-prest/i18n-b.js"></script>
+<script src="/New-t-prest/i18n-c.js"></script>
+<script>
+/* T-Presta — espace client (démonstration locale) */
+var TX = window.TP_TX;
+var CUR_LANG = "fr";
+var CU = null;
+
+function t(k){return (TX[CUR_LANG]||TX.fr)[k]||TX.fr[k]||k;}
+function notifMsg(){return t("notif");}
+
+function applyTx(lang){
+  CUR_LANG = lang || "fr";
+  document.documentElement.lang = CUR_LANG;
+  var ids = {
+    "tx-login-title":"login_title","tx-login-sub":"login_sub",
+    "tx-email2":"email2","tx-pin2":"pin2","tx-btn-login":"btn_login",
+    "tx-demo-hint":"demo_hint","tx-verified":"verified","tx-solde":"solde",
+    "tx-account-sub":"account_sub","tx-voir-iban":"voir_iban",
+    "tx-effectuer-vir":"effectuer_vir","tx-voir-carte":"voir_carte",
+    "tx-entrees":"entrees","tx-sorties":"sorties","tx-historique":"historique",
+    "tx-no-tx":"no_tx","tx-vir-title":"vir_title","tx-vir-sub":"vir_sub",
+    "tx-solde2":"solde2","tx-vir-intl":"vir_intl","tx-montant-vir":"montant_vir",
+    "tx-benef":"benef","tx-iban-dest":"iban_dest","tx-bic-dest":"bic_dest",
+    "tx-nom-banque":"nom_banque","tx-raison":"raison","tx-continuer":"continuer",
+    "tx-conf-title":"conf_title","tx-conf-sub":"conf_sub","tx-annuler":"annuler",
+    "tx-saisir-code":"saisir_code","tx-code-label":"code_label","tx-valider":"valider",
+    "tx-transfert":"transfert","tx-ne-fermez":"ne_fermez",
+    "tx-echoue":"echoue","tx-echoue-msg":"echoue_msg","tx-reessayer":"reessayer",
+    "tx-carte-title":"carte_title","tx-carte-sub":"carte_sub",
+    "tx-debit-card":"debit_card","tx-titulaire":"titulaire","tx-expire":"expire",
+    "tx-flip":"flip","tx-type-compte":"type_compte","tx-compte-courant":"compte_courant",
+    "tx-nav-portef":"nav_portef","tx-nav-vir":"nav_vir","tx-nav-carte":"nav_carte",
+    "tx-nav-compte":"nav_compte","tx-vos-infos":"vos_infos","tx-type-label":"type_label",
+    "tx-type-val":"type_val","tx-titulaire-label":"titulaire_label",
+    "tx-pays-label":"pays_label","tx-adresse-label":"adresse_label",
+    "tx-email-label":"email_label","tx-deconnexion":"deconnexion",
+    "tx-coordonnees":"coordonnees","tx-banque-label":"banque_label"
+  };
+  Object.keys(ids).forEach(function(id){
+    var e = document.getElementById(id);
+    if(e) e.textContent = t(ids[id]);
+  });
+}
+
+/* ══ LANGUE DES DATES ══ */
+var DATE_LOCALE = {fr:"fr-FR",en:"en-GB",de:"de-DE",es:"es-ES",it:"it-IT",pt:"pt-PT",nl:"nl-NL",pl:"pl-PL",ro:"ro-RO",cs:"cs-CZ",hu:"hu-HU",sv:"sv-SE",el:"el-GR",da:"da-DK",fi:"fi-FI",sk:"sk-SK",hr:"hr-HR",bg:"bg-BG",no:"nb-NO",sr:"sr-RS",sl:"sl-SI",et:"et-EE",lv:"lv-LV",lt:"lt-LT"};
+function dateLocale(){return DATE_LOCALE[CUR_LANG] || "fr-FR";}
+
+/* Libellés connus enregistrés dans l'historique, affichés dans la langue du compte. */
+function raisonLabel(r){
+  if(!r) return "";
+  if(r === "Dépôt initial") return t("tx_initial");
+  if(r === "Virement échoué — remboursement") return t("tx_refund");
+  return r;
+}
+
+/* ══ HELPERS ══ */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function el(id){return document.getElementById(id);}
+function setTxt(id,v){var e=el(id);if(e)e.textContent=v;}
+
+var MONEY_LOCALE = {EUR:"fr-FR",USD:"en-US",GBP:"en-GB",CHF:"de-CH",CZK:"cs-CZ",PLN:"pl-PL",SEK:"sv-SE",NOK:"nb-NO",DKK:"da-DK",CAD:"en-CA"};
+function money(n){
+  var devise = (CU && CU.devise) || "EUR";
+  var loc = MONEY_LOCALE[devise] || "fr-FR";
+  try{
+    return Number(n).toLocaleString(loc,{style:"currency",currency:devise,minimumFractionDigits:2,maximumFractionDigits:2});
+  }catch(e){
+    return Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+devise;
+  }
+}
+
+/* ══ PAGE SWITCH ══ */
+function showPage(id){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.remove("show");});
+  var pg = el(id); if(pg) pg.classList.add("show");
+}
+function gotoLogin(){
+  var r = el("regPanel"); if(r) r.style.display = "none";
+  var l = el("loginPanel"); if(l) l.style.display = "block";
+  hideMsg("msgReg");
+}
+function showMsg(id,type,txt){
+  var e = el(id); if(!e) return;
+  e.className = "msgb " + (type === "e" ? "e" : "s");
+  e.textContent = txt; e.style.display = "block";
+}
+function hideMsg(id){var e = el(id); if(e){e.style.display = "none"; e.textContent = "";}}
+
+/* ══ LOGIN ══ */
+function doLogin(){
+  hideMsg("msgLog");
+  var email = el("lE").value.trim().toLowerCase();
+  var pin = el("lPin").value.trim();
+  if(!email || !pin) return showMsg("msgLog","e",t("err_fill_all"));
+  var btn = el("btnLog");
+  btn.disabled = true;
+  var keep = btn.innerHTML;
+  btn.innerHTML = "<span class=\"spin-s\"></span>";
+
+  DemoStore.login(email, pin).then(function(u){
+    btn.disabled = false; btn.innerHTML = keep;
+    if(!u || u.code_pin !== pin){
+      return showMsg("msgLog","e",t("err_bad_login"));
+    }
+    CU = u;
+    DemoStore.setSession(u.id);
+    applyTx(u.langue || "fr");
+    loadDash();
+  }).catch(function(){
+    btn.disabled = false; btn.innerHTML = keep;
+    showMsg("msgLog","e",t("err_bad_login"));
+  });
+}
+
+/* ══ DASHBOARD ══ */
+function loadDash(){
+  setTxt("wName", CU.prenom + " " + CU.nom);
+  setTxt("balAmt", money(CU.solde));
+  setTxt("virBal", money(CU.solde));
+  setTxt("vSign", DemoStore.symbol(CU.devise));
+  setTxt("avTxt", (CU.prenom[0] || "?").toUpperCase());
+  setTxt("cNum", CU.card_number);
+  setTxt("cHolder", (CU.prenom + " " + CU.nom).toUpperCase());
+  setTxt("cExp", CU.card_expiry);
+  setTxt("cCvv", CU.card_cvv);
+  setTxt("cIban", CU.iban);
+  setTxt("cBic", CU.bic);
+  setTxt("mName", CU.prenom + " " + CU.nom);
+  setTxt("mPays", CU.pays);
+  setTxt("mEmail", CU.email);
+  setTxt("mIban", CU.iban);
+  setTxt("mBic", CU.bic);
+  el("welcomeTxt").innerHTML = t("welcome") + " <b id=\"wName\">" + esc(CU.prenom + " " + CU.nom) + "</b>";
+  showPage("appPage");
+  loadTx();
+  scheduleSettle();
+}
+
+/* ══ STATUT DES VIREMENTS (en cours → échoué après 5 min) ══ */
+var settleTimer = null;
+function scheduleSettle(){
+  if(settleTimer){clearTimeout(settleTimer); settleTimer = null;}
+  if(!CU) return;
+  var uid = CU.id;
+  DemoStore.transactions(uid).then(function(list){
+    if(!CU || CU.id !== uid) return;
+    var pending = list.filter(function(tx){return tx.statut === "en_cours" && tx.fail_at;});
+    if(!pending.length) return;
+    var delay = Math.min.apply(null, pending.map(function(tx){return Date.parse(tx.fail_at) - Date.now();}));
+    settleTimer = setTimeout(function(){
+      var ids = pending.map(function(tx){return tx.id;});
+      DemoStore.settle().then(function(){
+        return DemoStore.transactions(uid);
+      }).then(function(all){
+        var failed = all.filter(function(tx){return ids.indexOf(tx.id) !== -1 && tx.statut === "echoue";});
+        return DemoStore.findUser(uid).then(function(u){
+          if(!CU || CU.id !== uid) return;
+          CU = u || CU;
+          loadDash();
+          if(failed.length) addToast("er", t("statut_echoue"), t("echoue_msg") + " " + t("vir_refund"));
+        });
+      });
+    }, Math.max(delay, 250));
+  }).catch(function(){});
+}
+
+function loadTx(){
+  var wrap = el("txWrap");
+  if(!CU){ wrap.innerHTML = "<div class=\"txempty\">" + t("no_tx") + "</div>"; return; }
+  var uid = CU.id;
+  DemoStore.transactions(uid).then(function(list){
+  if(!CU || CU.id !== uid) return;
+  wrap.innerHTML = "";
+  var totalIn = 0, totalOut = 0;
+  if(!list.length){
+    wrap.innerHTML = "<div class=\"txempty\">" + t("no_tx") + "</div>";
+    setTxt("statIn","+ " + money(0));
+    setTxt("statOut","- " + money(0));
+    return;
+  }
+  list.forEach(function(tx){
+    var isIn = tx.type === "entree";
+    if(isIn) totalIn += Number(tx.montant); else totalOut += Number(tx.montant);
+    var d = new Date(tx.created_at);
+    var dl = dateLocale();
+    var ds = d.toLocaleDateString(dl,{day:"2-digit",month:"short",year:"numeric"}) + " • " + d.toLocaleTimeString(dl,{hour:"2-digit",minute:"2-digit"});
+    var nm = isIn ? t("tx_in") + " " + (tx.beneficiaire || "T-Presta") : t("tx_out") + " — " + (tx.beneficiaire || "");
+    var div = document.createElement("div");
+    div.className = "txi";
+    div.innerHTML = "<div class=\"txl\"><div class=\"txdot " + (isIn ? "in" : "out") + "\">" +
+      (isIn ? "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2.5\"><line x1=\"12\" y1=\"19\" x2=\"12\" y2=\"5\"/><polyline points=\"5 12 12 19 19 12\"/></svg>"
+            : "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2.5\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><polyline points=\"19 12 12 5 5 12\"/></svg>") +
+      "</div><div><div class=\"txname\">" + esc(nm) + "</div><div class=\"txmeta\">" + esc(ds) + (tx.raison ? " • " + esc(raisonLabel(tx.raison)) : "") + "</div></div></div>" +
+      "<div class=\"txamt " + (isIn ? "in" : "out") + "\">" + (isIn ? "+ " : "- ") + money(tx.montant) +
+      (tx.statut === "en_cours" ? "<span class=\"txbadge pending\">" + esc(t("statut_en_cours")) + "</span>" : "") +
+      (tx.statut === "echoue" ? "<span class=\"txbadge failed\">" + esc(t("statut_echoue")) + "</span>" : "") +
+      "</div>";
+    wrap.appendChild(div);
+  });
+  setTxt("statIn","+ " + money(totalIn));
+  setTxt("statOut","- " + money(totalOut));
+  }).catch(function(){
+    wrap.innerHTML = "<div class=\"txempty\">" + t("no_tx") + "</div>";
+    setTxt("statIn","+ " + money(0));
+    setTxt("statOut","- " + money(0));
+  });
+}
+
+/* ══ LOGOUT ══ */
+function doLogout(){
+  CU = null;
+  DemoStore.clearSession();
+  closeMo("moAcc"); virReset();
+  showPage("authPage");
+  el("lE").value = ""; el("lPin").value = "";
+  gotoLogin();
+  applyTx("fr");
+  loadTx();
+}
+
+/* ══ TABS ══ */
+function goTab(id){
+  document.querySelectorAll(".tab").forEach(function(tb){tb.classList.remove("on");});
+  var tEl = el(id); if(tEl) tEl.classList.add("on");
+  var map = {tabW:"nbW",tabVir:"nbV",tabCard:"nbC"};
+  document.querySelectorAll(".nb").forEach(function(b){b.classList.remove("on");});
+  if(map[id]){var b = el(map[id]); if(b) b.classList.add("on");}
+  if(id === "tabVir") virReset();
+}
+
+/* ══ MODALS ══ */
+function openMo(id){var m = el(id); if(m) m.classList.add("on");}
+function closeMo(id){var m = el(id); if(m) m.classList.remove("on");}
+
+/* ══ CARD FLIP ══ */
+function flipCard(){el("vcCard").classList.toggle("flip");}
+
+/* ══ VIREMENT ══ */
+var VD = {}, pTimer = null;
+
+function virGo2(){
+  var amt = parseFloat(el("vAmt").value);
+  var name = el("vName").value.trim(), iban = el("vIban").value.trim();
+  var bic = el("vBic").value.trim(), bank = el("vBank").value.trim();
+  var rsn = el("vRsn").value.trim();
+  if(!amt || amt <= 0 || !name || !iban || !bic || !bank || !rsn) return addToast("er",t("err_missing_title"),t("err_fill_all"));
+  if(CU && amt > CU.solde) return addToast("er",t("err_insufficient_title"),t("err_insufficient"));
+  VD = {amt:amt,name:name,iban:iban,bic:bic,bank:bank,rsn:rsn};
+  el("confBox").innerHTML = cr(t("montant_vir"),money(amt)) + cr(t("benef"),name) + cr(t("iban_dest"),iban) + cr(t("bic_dest"),bic) + cr(t("nom_banque"),bank) + cr(t("raison"),rsn);
+  el("codeInp").value = ""; hideMsg("codeMsg"); setVS("vs2");
+}
+function cr(l,v){return "<div class=\"crow\"><label>" + esc(l) + "</label><strong>" + esc(String(v)) + "</strong></div>";}
+
+function virGo3(){
+  var code = el("codeInp").value.trim();
+  if(!code){ showMsg("codeMsg","e",t("err_code_required")); return; }
+  if(!CU || code !== CU.code_activation){ showMsg("codeMsg","e",t("err_code_invalid")); return; }
+  hideMsg("codeMsg"); setVS("vs3"); startProg();
+}
+function virBack(){setVS("vs1");}
+function virReset(){
+  setVS("vs1");
+  ["vAmt","vName","vIban","vBic","vBank","vRsn"].forEach(function(i){var e = el(i); if(e) e.value = "";});
+  el("failbox").style.display = "none";
+  el("pfill").style.width = "0%";
+  setTxt("ppct","0%");
+  el("spinW").style.display = "none";
+  setTxt("pstatus","");
+  setTxt("tx-echoue-msg",t("echoue_msg"));
+  if(pTimer){clearInterval(pTimer); pTimer = null;}
+}
+function setVS(id){
+  document.querySelectorAll(".vstep").forEach(function(s){s.classList.remove("on");});
+  var e = el(id); if(e) e.classList.add("on");
+}
+
+function startProg(){
+  if(pTimer) clearInterval(pTimer);
+  var fill = el("pfill"), pct = el("ppct"), st = el("pstatus"),
+      sw = el("spinW"), fb = el("failbox");
+  fb.style.display = "none"; sw.style.display = "none";
+  fill.style.width = "0%"; setTxt("ppct","0%");
+  var steps = t("statuses");
+  var prog = 0;
+  var step = 99 / 16;
+  setTxt("pstatus", steps[0]);
+  pTimer = setInterval(function(){
+    prog = Math.min(prog + step, 99);
+    fill.style.width = prog.toFixed(1) + "%";
+    setTxt("ppct", Math.floor(prog) + "%");
+    var si = Math.min(Math.floor((prog / 99) * (steps.length - 1)), steps.length - 1);
+    setTxt("pstatus", steps[si]);
+    if(prog >= 99){
+      clearInterval(pTimer); pTimer = null;
+      fill.style.width = "99%"; setTxt("ppct","99%");
+      sw.style.display = "flex";
+      setTxt("pstatus", t("wait_confirm"));
+      setTimeout(function(){
+        sw.style.display = "none";
+        var uid = CU.id;
+        DemoStore.transfer(uid, {montant:VD.amt, beneficiaire:VD.name, raison:VD.rsn}).then(function(res){
+          if(!res || res.error){
+            fb.style.display = "block";
+            setTxt("pstatus","");
+            setTxt("tx-echoue-msg", t("err_" + ((res && res.error) || "invalid_amount")));
+            return;
+          }
+          fill.style.width = "100%"; setTxt("ppct","100%");
+          setTxt("pstatus", t("statut_en_cours"));
+          addToast("ok", t("vir_pending"), t("vir_pending_msg"));
+          DemoStore.findUser(uid).then(function(u){
+            if(u) CU = u;
+            setTimeout(function(){ virReset(); loadDash(); goTab("tabW"); }, 1600);
+          });
+        }).catch(function(){
+          fb.style.display = "block";
+          setTxt("pstatus","");
+          setTxt("tx-echoue-msg", t("err_invalid_amount"));
+        });
+      }, 1400);
+    }
+  }, 500);
+}
+
+/* ══ TOAST ══ */
+function addToast(type,title,msg){
+  var box = el("toasts");
+  var d = document.createElement("div");
+  d.className = "toast " + (type === "ok" ? "ok" : type === "er" ? "er" : "");
+  d.innerHTML = "<div class=\"toast-t\">" + esc(title) + "</div><div class=\"toast-m\">" + esc(msg) + "</div>";
+  box.appendChild(d);
+  setTimeout(function(){
+    d.style.opacity = "0"; d.style.transform = "translateX(30px)"; d.style.transition = "all .3s";
+    setTimeout(function(){d.remove();},300);
+  },4000);
+}
+
+/* ══ THÈME (clair / sombre, préférence système) ══ */
+var THEME_KEY = "tpresta.theme";
+var moonSvg = "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2\"><path d=\"M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z\"/></svg>";
+var sunSvg = "<svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#a7f3d0\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><line x1=\"12\" y1=\"2\" x2=\"12\" y2=\"4\"/><line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"22\"/><line x1=\"4.93\" y1=\"4.93\" x2=\"6.34\" y2=\"6.34\"/><line x1=\"17.66\" y1=\"17.66\" x2=\"19.07\" y2=\"19.07\"/><line x1=\"2\" y1=\"12\" x2=\"4\" y2=\"12\"/><line x1=\"20\" y1=\"12\" x2=\"22\" y2=\"12\"/><line x1=\"4.93\" y1=\"19.07\" x2=\"6.34\" y2=\"17.66\"/><line x1=\"17.66\" y1=\"6.34\" x2=\"19.07\" y2=\"4.93\"/></svg>";
+function themeStored(){
+  try{return window.localStorage.getItem(THEME_KEY);}catch(e){return null;}
+}
+function systemDark(){
+  try{return window.matchMedia("(prefers-color-scheme: dark)").matches;}catch(e){return false;}
+}
+function applyTheme(mode){
+  var stored = mode || themeStored();
+  var dark = stored ? stored === "dark" : systemDark();
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  var b = el("themeBtn");
+  if(b){b.innerHTML = dark ? sunSvg : moonSvg; b.title = t("theme_toggle"); b.setAttribute("aria-label", t("theme_toggle"));}
+}
+function toggleTheme(){
+  var dark = document.documentElement.getAttribute("data-theme") === "dark";
+  var next = dark ? "light" : "dark";
+  try{window.localStorage.setItem(THEME_KEY, next);}catch(e){}
+  applyTheme(next);
+}
+
+/* ══ INIT ══ */
+document.addEventListener("DOMContentLoaded",function(){
+  applyTheme();
+  try{
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function(){ if(!themeStored()) applyTheme(); });
+  }catch(e){}
+  var ls = el("loadScreen"), lm = el("loadMsg");
+  lm.textContent = t("loading_ready");
+  setTimeout(function(){
+    ls.style.display = "none";
+    var sid = DemoStore.session();
+    if(!sid){ showPage("authPage"); gotoLogin(); return; }
+    DemoStore.findUser(sid).then(function(u){
+      if(u){ CU = u; applyTx(u.langue || "fr"); loadDash(); }
+      else { DemoStore.clearSession(); showPage("authPage"); gotoLogin(); }
+    }).catch(function(){ showPage("authPage"); gotoLogin(); });
+  }, 600);
+});
+
+</script>
+<script>
+/* PWA : enregistrement du service worker (installation sur mobile / bureau). */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>

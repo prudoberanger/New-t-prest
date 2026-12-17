@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>T-Presta · Administration</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#059669">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="T-Presta Admin">
+<link rel="manifest" href="/New-t-prest/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/New-t-prest/icons/icon-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#ffffff;
+  --indigo:#059669;--indigo2:#10b981;--indigo3:#d1fae5;
+  --text:#0f172a;--muted:#64748b;--brd:rgba(16,185,129,0.18);
+  --green:#059669;--red:#dc2626;
+  --glass:rgba(255,255,255,0.92);
+  --glass2:rgba(255,255,255,0.75);
+  --shadow:0 8px 32px rgba(16,185,129,0.12);
+  --shadow2:0 4px 16px rgba(16,185,129,0.08);
+}
+html,body{height:100%;margin:0;padding:0;}
+body{
+  font-family:"Plus Jakarta Sans",sans-serif;
+  background:#fff;
+  min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;
+  color:var(--text);
+}
+#wrap{width:100%;max-width:480px;min-height:100vh;position:relative;display:flex;flex-direction:column;}
+
+/* ═══ LOADING ═══ */
+#loadScreen{
+  position:fixed;inset:0;
+  background:linear-gradient(160deg,#ffffff,#ffffff);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;z-index:9999;
+}
+.load-ring{
+  width:72px;height:72px;position:relative;
+}
+.load-ring::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  border:3px solid var(--indigo3);
+  border-top-color:var(--indigo);
+  animation:spin .8s linear infinite;
+}
+.load-logo{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:20px;color:var(--indigo);
+}
+#loadMsg{color:var(--muted);font-size:13px;font-weight:500;}
+
+/* ═══ PAGES ═══ */
+.page{display:none;flex-direction:column;min-height:100vh;}
+.page.show{display:flex;}
+
+/* ═══ AUTH ═══ */
+#authPage{
+  align-items:center;justify-content:center;
+  padding:32px 20px 40px;background:transparent;
+}
+.a-logo-wrap{
+  width:76px;height:76px;
+  background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin-bottom:-38px;z-index:2;position:relative;
+  box-shadow:0 8px 24px rgba(16,185,129,0.4);
+}
+.a-logo-wrap span{font-size:32px;font-weight:800;color:#fff;}
+.a-card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:24px;
+  padding:54px 28px 32px;
+  width:100%;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.a-card h2{font-size:18px;font-weight:700;text-align:center;margin-bottom:6px;color:var(--text);}
+.a-card .sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text);}
+.fg input,.fg select{
+  width:100%;
+  background:rgba(255,255,255,0.8);
+  backdrop-filter:blur(8px);
+  border:1.5px solid rgba(16,185,129,0.2);
+  border-radius:10px;padding:12px 14px;
+  font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;
+  color:var(--text);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  appearance:none;-webkit-appearance:none;
+}
+.fg input:focus,.fg select:focus{
+  border-color:var(--indigo);
+  box-shadow:0 0 0 3px rgba(16,185,129,0.1);
+}
+.fg input::placeholder{color:#9ca3af;}
+.fg select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;
+}
+.fg-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.warnbox{
+  background:rgba(251,191,36,0.1);
+  border:1px solid rgba(251,191,36,0.35);
+  border-radius:10px;padding:12px;
+  font-size:12px;color:#92400e;
+  margin-bottom:14px;display:flex;gap:8px;line-height:1.6;
+}
+.warnbox svg{flex-shrink:0;margin-top:1px;}
+.btnMain{
+  width:100%;
+  background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+  color:#fff;font-family:"Plus Jakarta Sans",sans-serif;
+  font-weight:700;font-size:15px;padding:14px;
+  border-radius:10px;border:none;cursor:pointer;
+  transition:opacity .2s,transform .2s,box-shadow .2s;
+  margin-top:6px;
+  box-shadow:0 4px 16px rgba(16,185,129,0.35);
+}
+.btnMain:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 8px 24px rgba(16,185,129,0.4);}
+.btnMain:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+.sw{text-align:center;font-size:13px;color:var(--muted);margin-top:16px;}
+.sw a{color:var(--indigo);font-weight:600;cursor:pointer;text-decoration:none;}
+.sw a:hover{text-decoration:underline;}
+.msgb{font-size:12px;padding:10px 12px;border-radius:8px;margin-top:10px;text-align:center;display:none;}
+.msgb.e{background:#fee2e2;color:#991b1b;border:1px solid rgba(220,38,38,0.2);}
+.msgb.s{background:#d1fae5;color:#065f46;border:1px solid rgba(16,185,129,0.2);}
+.spin-s{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px;}
+
+/* ═══ APP ═══ */
+#appPage{background:transparent;flex:1;}
+
+/* TOPBAR */
+.topbar{
+  background:var(--glass);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-bottom:1px solid rgba(255,255,255,0.9);
+  padding:13px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 20px rgba(16,185,129,0.08);
+}
+.t-logo{display:flex;align-items:center;gap:10px;}
+.t-icon{
+  width:34px;height:34px;
+  background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:800;font-size:14px;
+  box-shadow:0 4px 10px rgba(16,185,129,0.4);
+}
+.t-name{font-weight:800;font-size:16px;color:var(--indigo);letter-spacing:.3px;}
+.t-right{display:flex;gap:8px;}
+.ic-btn{
+  width:36px;height:36px;
+  background:rgba(255,255,255,0.8);
+  border:1px solid rgba(16,185,129,0.15);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 2px 8px rgba(16,185,129,0.08);
+}
+.ic-btn:hover{background:#fff;box-shadow:0 4px 12px rgba(16,185,129,0.15);}
+.ic-av{background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.2);}
+.ic-av span{font-size:12px;font-weight:700;color:var(--indigo);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:20px 20px 110px;}
+
+/* TABS */
+.tab{display:none;}
+.tab.on{display:block;}
+
+/* ─ PORTEFEUILLE ─ */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);
+  border-radius:50px;padding:5px 12px;
+  font-size:11px;font-weight:700;color:#059669;
+  margin-bottom:14px;
+}
+.welcome{font-size:22px;font-weight:700;color:var(--text);margin-bottom:18px;}
+.welcome b{color:var(--indigo);}
+
+/* BALANCE CARD */
+.bal-card{
+  background:linear-gradient(135deg,rgba(16,185,129,0.12) 0%,rgba(5,150,105,0.06) 60%,rgba(16,185,129,0.04) 100%);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(16,185,129,0.2);
+  border-top-color:rgba(255,255,255,0.9);
+  border-left-color:rgba(255,255,255,0.7);
+  border-radius:24px;padding:26px 22px;
+  margin-bottom:14px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.bal-card::before{
+  content:"";position:absolute;top:-80px;right:-80px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(16,185,129,0.1),transparent 70%);
+  pointer-events:none;
+}
+.bal-lbl{font-size:12px;color:var(--indigo);display:flex;align-items:center;gap:6px;margin-bottom:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.bal-amt{font-size:36px;font-weight:800;color:var(--text);margin-bottom:4px;letter-spacing:-1px;}
+.bal-sub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.act-btns{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1;}
+.act-btn{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.8);
+  backdrop-filter:blur(8px);
+  border:1px solid rgba(16,185,129,0.2);
+  border-radius:50px;padding:8px 14px;
+  font-family:"Plus Jakarta Sans",sans-serif;font-size:12px;font-weight:600;
+  color:var(--indigo);cursor:pointer;
+  box-shadow:0 2px 8px rgba(16,185,129,0.1);
+  transition:all .2s;
+}
+.act-btn:hover{background:#fff;transform:translateY(-1px);box-shadow:0 4px 16px rgba(16,185,129,0.2);}
+
+/* GRID STATS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.gcard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:18px;padding:16px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.gc-lbl{font-size:10px;font-weight:700;color:#9ca3af;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;}
+.gc-val{font-size:20px;font-weight:800;}
+.gc-val.g{color:var(--green);}
+.gc-val.r{color:var(--red);}
+
+/* SECTION LABEL */
+.slbl{
+  font-size:11px;font-weight:700;color:#9ca3af;
+  letter-spacing:1.5px;text-transform:uppercase;
+  margin-bottom:10px;display:flex;align-items:center;gap:6px;
+}
+
+/* TX WRAP */
+.txwrap{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;padding:4px 16px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.txi{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(16,185,129,0.06);}
+.txi:last-child{border-bottom:none;}
+.txl{display:flex;align-items:center;gap:12px;}
+.txdot{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.txdot.in{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);}
+.txdot.out{background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.15);}
+.txname{font-size:14px;font-weight:600;color:var(--text);}
+.txmeta{font-size:11px;color:#9ca3af;margin-top:2px;}
+.txamt{font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.txamt.in{color:var(--green);}
+.txamt.out{color:var(--red);}
+.txbadge{font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid transparent;line-height:1.5;}
+.txbadge.pending{color:#92400e;background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);}
+.txbadge.failed{color:var(--red);background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.25);}
+.txempty{text-align:center;padding:32px 16px;color:var(--muted);font-size:14px;}
+
+/* ─ VIREMENT ─ */
+.vstep{display:none;}
+.vstep.on{display:block;}
+.ptitle{font-size:20px;font-weight:700;margin-bottom:4px;color:var(--text);}
+.psub{font-size:13px;color:var(--muted);margin-bottom:20px;}
+.infocard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:14px;padding:16px 20px;margin-bottom:16px;
+  box-shadow:var(--shadow2);
+}
+.formcard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;padding:20px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.formcard .fg{margin-bottom:14px;}
+.formcard .fg:last-child{margin-bottom:0;}
+.amtwrap{position:relative;}
+.amtwrap input{padding-right:44px;}
+.eursign{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted);}
+.btnRed{
+  background:none;border:1.5px solid var(--red);color:var(--red);
+  font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;font-size:14px;
+  padding:11px 20px;border-radius:10px;cursor:pointer;transition:all .2s;
+}
+.btnRed:hover{background:#fee2e2;}
+
+/* CONFIRM CARD */
+.confcard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;padding:20px;margin-bottom:14px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.crow{padding:10px 0;border-bottom:1px solid rgba(16,185,129,0.07);}
+.crow:last-child{border-bottom:none;}
+.crow label{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:3px;}
+.crow strong{font-size:15px;font-weight:700;color:var(--text);}
+
+/* ACTIVATION SECTION */
+.actsec{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;padding:20px;margin-top:14px;
+  box-shadow:var(--shadow2),inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.actsec h4{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:16px;color:var(--text);}
+
+/* ─ PROGRESS GLASSMORPHISM ─ */
+.prog-wrap{
+  background:var(--glass);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:24px;padding:36px 24px;
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,0.9);
+  text-align:center;position:relative;overflow:hidden;
+}
+.prog-wrap::before{
+  content:"";position:absolute;top:-60px;right:-60px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(16,185,129,0.08),transparent 70%);
+}
+.prog-wrap::after{
+  content:"";position:absolute;bottom:-60px;left:-40px;
+  width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(16,185,129,0.06),transparent 70%);
+}
+.prog-icon{
+  width:64px;height:64px;
+  background:rgba(16,185,129,0.1);
+  border:1px solid rgba(16,185,129,0.2);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 16px;
+  animation:pulse 2s ease-in-out infinite;
+}
+.prog-title{font-size:18px;font-weight:700;margin-bottom:8px;color:var(--text);}
+.prog-sub{font-size:13px;color:var(--muted);margin-bottom:28px;}
+
+/* PROGRESS BAR */
+.pbg{
+  background:rgba(16,185,129,0.1);
+  border:1px solid rgba(16,185,129,0.15);
+  border-radius:100px;height:14px;
+  margin-bottom:12px;overflow:hidden;
+  position:relative;
+}
+.pbg::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.4) 50%,transparent 100%);
+  animation:shimmer 2s linear infinite;
+  transform:translateX(-100%);
+}
+.pfill{
+  height:100%;
+  background:linear-gradient(90deg,var(--indigo),#34d399,var(--indigo2));
+  background-size:200% 100%;
+  border-radius:100px;width:0%;
+  animation:gradientMove 3s linear infinite;
+  position:relative;z-index:1;
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 12px rgba(16,185,129,0.4);
+}
+.ppct{font-size:32px;font-weight:800;color:var(--indigo);margin-bottom:8px;letter-spacing:-1px;}
+.pstatus{font-size:13px;color:var(--muted);min-height:20px;margin-bottom:8px;}
+
+/* SPINNER */
+.spinwrap{display:none;justify-content:center;margin:12px 0;}
+.spinring{
+  width:40px;height:40px;
+  border:3px solid rgba(16,185,129,0.15);
+  border-top-color:var(--indigo);
+  border-radius:50%;
+  animation:spin .7s linear infinite;
+}
+
+/* FAIL BOX */
+.failbox{
+  display:none;
+  background:rgba(220,38,38,0.06);
+  border:1px solid rgba(220,38,38,0.2);
+  border-radius:14px;padding:20px;
+  text-align:center;margin-top:16px;
+}
+.failbox h3{font-size:16px;font-weight:700;color:#991b1b;margin-bottom:6px;}
+.failbox p{font-size:13px;color:#b91c1c;}
+.btnRetry{
+  background:linear-gradient(135deg,var(--indigo),var(--indigo2));
+  color:#fff;font-family:"Plus Jakarta Sans",sans-serif;
+  font-weight:600;font-size:14px;padding:12px 24px;
+  border-radius:10px;border:none;cursor:pointer;margin-top:14px;
+  box-shadow:0 4px 12px rgba(16,185,129,0.3);
+}
+
+/* ─ CARTE 3D ─ */
+.cardsect{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:20px;}
+.vcwrap{perspective:1000px;cursor:pointer;user-select:none;width:100%;max-width:360px;}
+.vc{
+  width:100%;padding-bottom:63%;
+  border-radius:20px;position:relative;
+  transform-style:preserve-3d;
+  transition:transform .7s cubic-bezier(.4,0,.2,1);
+}
+.vc.flip{transform:rotateY(180deg);}
+.vc-f,.vc-b{
+  position:absolute;inset:0;border-radius:20px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  padding:20px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+}
+.vc-f{
+  background:linear-gradient(135deg,#064e3b 0%,#059669 60%,#10b981 100%);
+  box-shadow:0 20px 60px rgba(5,150,105,0.45);
+  border:1px solid rgba(255,255,255,0.15);
+}
+.vc-f::before{
+  content:"";position:absolute;top:-60px;right:-40px;
+  width:200px;height:200px;border-radius:50%;
+  background:rgba(255,255,255,0.07);
+}
+.vc-b{
+  background:linear-gradient(135deg,#052e26,#065f46);
+  transform:rotateY(180deg);
+  border:1px solid rgba(255,255,255,0.1);
+}
+.vcbank{font-weight:800;font-size:16px;color:#fff;letter-spacing:.5px;}
+.vctype{font-size:9px;color:rgba(255,255,255,.6);letter-spacing:2px;text-transform:uppercase;margin-top:2px;}
+.vcchip{width:36px;height:26px;background:linear-gradient(135deg,#f0c040,#c0801a);border-radius:4px;}
+.vcnum{font-family:monospace;font-size:16px;letter-spacing:3px;color:rgba(255,255,255,.92);}
+.vcfoot{display:flex;justify-content:space-between;align-items:flex-end;}
+.vclbl{font-size:9px;color:rgba(255,255,255,.5);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.vcval{font-size:13px;font-weight:600;color:#fff;letter-spacing:.5px;}
+.vcstripe{background:#111;height:38px;margin:-20px -24px 14px;}
+.vccvvr{display:flex;align-items:center;justify-content:flex-end;gap:10px;}
+.vccvvb{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 14px;font-family:monospace;font-size:15px;color:#fff;letter-spacing:3px;}
+.vcbname{font-size:11px;color:rgba(255,255,255,.3);margin-top:auto;}
+.vchint{font-size:12px;color:var(--muted);text-align:center;}
+.ibancard{
+  background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:16px;padding:16px 20px;
+  box-shadow:var(--shadow2);
+}
+.irow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(16,185,129,0.06);}
+.irow:last-child{border-bottom:none;}
+.ilbl{font-size:12px;color:var(--muted);}
+.ival{font-family:monospace;font-size:12px;font-weight:600;word-break:break-all;text-align:right;max-width:220px;color:var(--text);}
+
+/* ═══ FLOATING NAV — PILLS INDIVIDUELLES ═══ */
+.botnav{
+  position:fixed;bottom:16px;
+  left:50%;transform:translateX(-50%);
+  width:calc(100% - 32px);max-width:448px;
+  display:flex;justify-content:center;gap:8px;
+  z-index:100;
+}
+.nb{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:4px;padding:10px 0 11px;
+  background:var(--glass);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:20px;cursor:pointer;
+  color:#9ca3af;
+  font-family:"Plus Jakarta Sans",sans-serif;
+  transition:all .25s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 4px 16px rgba(16,185,129,0.1),0 1px 0 rgba(255,255,255,0.9) inset;
+}
+.nb:hover{
+  background:#fff;
+  box-shadow:0 8px 24px rgba(16,185,129,0.18),0 1px 0 rgba(255,255,255,0.9) inset;
+  transform:translateY(-2px);
+}
+.nb.on{
+  color:var(--indigo);
+  background:#fff;
+  border-color:rgba(16,185,129,0.25);
+  box-shadow:0 8px 28px rgba(16,185,129,0.2),0 1px 0 rgba(255,255,255,0.9) inset;
+  transform:translateY(-2px);
+}
+.nb svg{width:20px;height:20px;}
+.nb span{font-size:10px;font-weight:700;letter-spacing:.2px;}
+
+/* ═══ MODALS ═══ */
+.mobg{
+  position:fixed;inset:0;
+  background:rgba(30,27,75,0.3);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  z-index:200;display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;
+}
+.mobg.on{opacity:1;pointer-events:all;}
+.mosheet{
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.95);
+  border-radius:28px 28px 0 0;
+  padding:12px 24px 48px;
+  width:100%;max-width:480px;
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.4,0,.2,1);
+  max-height:90vh;overflow-y:auto;position:relative;
+  box-shadow:0 -8px 40px rgba(16,185,129,0.15);
+}
+.mobg.on .mosheet{transform:translateY(0);}
+.mobar{width:40px;height:4px;background:rgba(16,185,129,0.15);border-radius:2px;margin:0 auto 20px;}
+.mox{
+  position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+  width:36px;height:36px;
+  background:var(--red);border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:16px;
+  box-shadow:0 4px 12px rgba(220,38,38,.4);
+}
+.motitle{font-size:16px;font-weight:700;margin-bottom:20px;color:var(--text);}
+.mrow{display:flex;flex-direction:column;gap:3px;padding:14px 0;border-bottom:1px solid rgba(16,185,129,0.08);}
+.mrow:last-child{border-bottom:none;}
+.mrlbl{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;}
+.mrval{font-size:15px;font-weight:600;color:var(--text);}
+.btnOut{
+  width:100%;background:none;border:1.5px solid var(--red);color:var(--red);
+  font-family:"Plus Jakarta Sans",sans-serif;font-weight:600;font-size:14px;
+  padding:13px;border-radius:10px;cursor:pointer;margin-top:20px;transition:all .2s;
+}
+.btnOut:hover{background:#fee2e2;}
+.imrow{padding:14px 0;border-bottom:1px solid rgba(16,185,129,0.08);}
+.imrow:last-child{border-bottom:none;}
+.imlbl{font-size:11px;color:#9ca3af;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.imval{font-family:monospace;font-size:15px;font-weight:700;word-break:break-all;color:var(--text);}
+
+/* DEMO BANNER */
+.demo-bar{
+  background:rgba(16,185,129,0.07);
+  border-bottom:1px solid rgba(16,185,129,0.12);
+  text-align:center;padding:7px 16px;
+  font-size:10px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--indigo2);
+}
+
+/* TOASTS */
+#toasts{position:fixed;top:72px;right:16px;z-index:9998;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:300px;}
+.toast{
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-left:4px solid var(--indigo);
+  border:1px solid rgba(255,255,255,0.95);
+  border-left:4px solid var(--indigo);
+  border-radius:12px;padding:12px 16px;
+  box-shadow:0 8px 24px rgba(16,185,129,0.15);
+  animation:sli .3s ease both;pointer-events:all;
+}
+.toast.ok{border-left-color:var(--green);}
+.toast.er{border-left-color:var(--red);}
+.toast-t{font-size:13px;font-weight:700;margin-bottom:2px;color:var(--text);}
+.toast-m{font-size:12px;color:var(--muted);}
+
+/* ANIMATIONS */
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes sli{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+@keyframes fup{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+@keyframes shimmer{to{transform:translateX(300%);}}
+@keyframes gradientMove{0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+.fu{animation:fup .4s ease both;}
+
+</style>
+</head>
+<body>
+<div id="wrap">
+
+<!-- LOADING -->
+<div id="loadScreen">
+  <div class="load-ring">
+    <div class="load-logo">T</div>
+  </div>
+  <p id="loadMsg">Chargement...</p>
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<!-- ═══ CONNEXION ADMIN ═══ -->
+<div id="loginPage" class="page">
+  <div class="a-logo-wrap"><span>A</span></div>
+  <div class="a-card">
+    <h2>Administration</h2>
+    <p class="sub">Création et gestion des comptes clients</p>
+    <div class="fg"><label>Adresse e-mail</label><input type="email" id="aE" placeholder="admin@t-presta.app" autocomplete="username"></div>
+    <div class="fg"><label>Mot de passe</label><input type="password" id="aP" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btnMain" id="aBtn" onclick="adminLogin()">Se connecter →</button>
+    <div id="aMsg" class="msgb"></div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN ═══ -->
+<div id="adminPage" class="page">
+  <div class="topbar">
+    <div class="t-logo">
+      <div class="t-icon">T</div>
+      <span class="t-name">T-PRESTA · ADMIN</span>
+    </div>
+    <div class="t-right">
+      <button class="ic-btn ic-av" onclick="adminLogout()" title="Se déconnecter">
+        <span>AD</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="badge">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Administrateur</span>
+    </div>
+    <p class="welcome" id="adminWelcome">Création de compte</p>
+
+    <div class="formcard">
+      <div class="fg-2">
+        <div class="fg"><label>Prénom</label><input type="text" id="cPrenom" placeholder="Jean" autocomplete="off"></div>
+        <div class="fg"><label>Nom</label><input type="text" id="cNom" placeholder="Dupont" autocomplete="off"></div>
+      </div>
+      <div class="fg"><label>Adresse e-mail</label><input type="email" id="cEmail" placeholder="jean@email.com" autocomplete="off"></div>
+      <div class="fg-2">
+        <div class="fg"><label>Code PIN (4-6 chiffres)</label><input type="text" id="cPin" placeholder="••••" maxlength="6" inputmode="numeric"></div>
+        <div class="fg"><label>Code d'activation</label><input type="text" id="cCode" placeholder="ex: MON-CODE-2024"></div>
+      </div>
+      <div class="fg-2">
+        <div class="fg"><label>Montant initial</label><input type="number" id="cMontant" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="fg"><label>Devise du compte</label><select id="cDevise"></select></div>
+      </div>
+      <div class="fg-2">
+        <div class="fg"><label>Pays</label><select id="cPays"><option value="">-- Sélectionner --</option></select></div>
+        <div class="fg"><label>Langue</label><select id="cLang"><option value="">-- Sélectionner --</option></select></div>
+      </div>
+      <div class="warnbox">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Transmettez le code d'activation au titulaire : il sera demandé pour valider chaque virement.</span>
+      </div>
+      <button class="btnMain" id="cBtn" onclick="createAccount()">Créer le compte</button>
+      <div id="cMsg" class="msgb"></div>
+    </div>
+
+    <div class="confcard" id="createdBox" style="display:none;margin-top:14px;"></div>
+
+    <div class="slbl" style="margin-top:20px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Comptes clients</span>
+    </div>
+    <div class="txwrap" id="accountsList"></div>
+
+    <button class="btnRed" style="width:100%;margin-top:18px;" onclick="resetDemo()">Réinitialiser la démo</button>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script src="/New-t-prest/supabase-config.js"></script>
+<script>
+/* T-Presta — stockage Supabase (base de données réelle).
+   Les comptes et les transactions sont dans Supabase ; le navigateur ne garde
+   que la session en cours (sessionStorage) et la préférence de thème. */
+(function () {
+  "use strict";
+
+  var CFG = window.TP_SUPABASE || {};
+  var SB_URL = String(CFG.url || "").replace(/\/$/, "");
+  var SB_KEY = CFG.anonKey || "";
+  var ADMIN = { email: "admin@t-presta.app", mot_de_passe: "admin1234" };
+
+  /* ══ PAYS ══ */
+  var PAYS = [
+    {n:"Albanie",c:"AL"},{n:"Allemagne",c:"DE"},{n:"Andorre",c:"AD"},
+    {n:"Autriche",c:"AT"},{n:"Bélarus",c:"BY"},{n:"Belgique",c:"BE"},
+    {n:"Bosnie-Herzégovine",c:"BA"},{n:"Bulgarie",c:"BG"},{n:"Chypre",c:"CY"},
+    {n:"Croatie",c:"HR"},{n:"Danemark",c:"DK"},{n:"Espagne",c:"ES"},
+    {n:"Estonie",c:"EE"},{n:"Finlande",c:"FI"},{n:"France",c:"FR"},
+    {n:"Grèce",c:"GR"},{n:"Hongrie",c:"HU"},{n:"Irlande",c:"IE"},
+    {n:"Islande",c:"IS"},{n:"Italie",c:"IT"},{n:"Kosovo",c:"XK"},
+    {n:"Lettonie",c:"LV"},{n:"Liechtenstein",c:"LI"},{n:"Lituanie",c:"LT"},
+    {n:"Luxembourg",c:"LU"},{n:"Macédoine du Nord",c:"MK"},{n:"Malte",c:"MT"},
+    {n:"Moldavie",c:"MD"},{n:"Monaco",c:"MC"},{n:"Monténégro",c:"ME"},
+    {n:"Norvège",c:"NO"},{n:"Pays-Bas",c:"NL"},{n:"Pologne",c:"PL"},
+    {n:"Portugal",c:"PT"},{n:"République Tchèque",c:"CZ"},{n:"Roumanie",c:"RO"},
+    {n:"Royaume-Uni",c:"GB"},{n:"Saint-Marin",c:"SM"},{n:"Serbie",c:"RS"},
+    {n:"Slovaquie",c:"SK"},{n:"Slovénie",c:"SI"},{n:"Suède",c:"SE"},
+    {n:"Suisse",c:"CH"},{n:"Ukraine",c:"UA"},{n:"Vatican",c:"VA"}
+  ];
+
+  /* IBAN lengths per country code */
+  var IBAN_LEN = {AL:28,AD:24,AT:20,BY:28,BE:16,BA:20,BG:22,HR:21,CY:28,CZ:24,DK:18,EE:20,FI:18,FR:27,DE:22,GR:27,HU:28,IE:22,IS:26,IT:27,XK:20,LV:21,LI:21,LT:20,LU:20,MK:19,MT:31,MD:24,MC:27,ME:22,NO:15,NL:18,PL:28,PT:25,CZ:24,RO:24,GB:22,SM:27,RS:22,SK:24,SI:19,SE:24,CH:21,UA:29,VA:22};
+
+  /* Langues traduites dans l'interface (24 langues). */
+  var LANGS = [
+    {v:"fr",l:"Français"},{v:"en",l:"English"},{v:"de",l:"Deutsch"},
+    {v:"es",l:"Español"},{v:"it",l:"Italiano"},{v:"pt",l:"Português"},
+    {v:"nl",l:"Nederlands"},{v:"pl",l:"Polski"},{v:"ro",l:"Română"},
+    {v:"cs",l:"Čeština"},{v:"hu",l:"Magyar"},{v:"sv",l:"Svenska"},
+    {v:"el",l:"Ελληνικά"},{v:"da",l:"Dansk"},{v:"fi",l:"Suomi"},
+    {v:"sk",l:"Slovenčina"},{v:"hr",l:"Hrvatski"},{v:"bg",l:"Български"},
+    {v:"no",l:"Norsk"},{v:"sr",l:"Српски"},{v:"sl",l:"Slovenščina"},
+    {v:"et",l:"Eesti"},{v:"lv",l:"Latviešu"},{v:"lt",l:"Lietuvių"}
+  ];
+
+  /* Devise choisie à la création du compte (une seule devise par compte) */
+  var DEVISES = [
+    {c:"EUR",s:"€",l:"Euro"},{c:"USD",s:"$",l:"Dollar américain"},
+    {c:"GBP",s:"£",l:"Livre sterling"},{c:"CHF",s:"CHF",l:"Franc suisse"},
+    {c:"CZK",s:"Kč",l:"Couronne tchèque"},{c:"PLN",s:"zł",l:"Zloty polonais"},
+    {c:"SEK",s:"kr",l:"Couronne suédoise"},{c:"NOK",s:"kr",l:"Couronne norvégienne"},
+    {c:"DKK",s:"kr",l:"Couronne danoise"},{c:"CAD",s:"$",l:"Dollar canadien"}
+  ];
+
+  /* ══ GENERATEURS ══ */
+  function rnd(n){return Array.from({length:n},function(){return Math.floor(Math.random()*10);}).join("");}
+  function rL(){return String.fromCharCode(65+Math.floor(Math.random()*26));}
+  function uid(){return "u"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+  function mod97(str){
+    var rest=0;
+    for(var i=0;i<str.length;i++){rest=(rest*10+parseInt(str.charAt(i),10))%97;}
+    return rest;
+  }
+  function ibanDigits(s){
+    var out="";
+    for(var i=0;i<s.length;i++){
+      var ch=s.charAt(i);
+      if(ch>="A"&&ch<="Z")out+=String(ch.charCodeAt(0)-55);
+      else out+=ch;
+    }
+    return out;
+  }
+
+  /* IBAN avec clé de contrôle valide (mod 97) */
+  function genIBAN(cc){
+    var len=IBAN_LEN[cc]||22;
+    var bban="";
+    for(var i=0;i<len-4;i++)bban+=Math.floor(Math.random()*10).toString();
+    var check=String(98-mod97(ibanDigits(bban+cc+"00")));
+    if(check.length<2)check="0"+check;
+    return (cc+check+bban).replace(/(.{4})/g,"$1 ").trim();
+  }
+
+  function genBIC(cc){return "TPR"+rL()+rL()+cc+(Math.random()>0.5?"2":"3")+rnd(1)+"XXX";}
+  function genCard(){return [rnd(4),rnd(4),rnd(4),rnd(4)].join(" ");}
+  function genExp(){var y=(new Date().getFullYear()+3)%100;return String(Math.floor(Math.random()*12)+1).padStart(2,"0")+"/"+String(y).padStart(2,"0");}
+  function genCVV(){return rnd(3);}
+
+  /* ══ ACCÈS SUPABASE (fonctions RPC) ══ */
+  function rpc(fn, args){
+    return fetch(SB_URL + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(args || {})
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        if (!res.ok) throw new Error(txt || ("HTTP " + res.status));
+        return txt ? JSON.parse(txt) : null;
+      });
+    });
+  }
+
+  function makeUser(o){
+    return {
+      id:o.id||uid(),
+      prenom:o.prenom,nom:o.nom,email:String(o.email||"").trim().toLowerCase(),
+      code_pin:o.code_pin,mot_de_passe:o.mot_de_passe||"",
+      code_activation:o.code_activation||"",
+      solde:Number(o.solde)||0,devise:o.devise||"EUR",
+      pays:o.pays||"",langue:o.langue||"fr",
+      iban:o.iban||genIBAN(o.cc||"FR"),bic:o.bic||genBIC(o.cc||"FR"),
+      card_number:o.card_number||genCard(),card_expiry:o.card_expiry||genExp(),
+      card_cvv:o.card_cvv||genCVV(),
+      created_at:o.created_at||new Date().toISOString()
+    };
+  }
+  function daysAgo(n,h){
+    var d=new Date();
+    d.setDate(d.getDate()-n);
+    d.setHours(h||10,15,0,0);
+    return d.toISOString();
+  }
+
+  /* Délai avant qu'un virement « en cours » ne passe « échoué » (5 min). */
+  var FAIL_DELAY = 5 * 60 * 1000;
+
+  var SESS_CLIENT="tpresta.session", SESS_ADMIN="tpresta.admin";
+
+  /* ══ API ══ */
+  var Store={
+    ADMIN:ADMIN,PAYS:PAYS,LANGS:LANGS,DEVISES:DEVISES,
+    FAIL_DELAY:FAIL_DELAY,
+    genIBAN:genIBAN,genBIC:genBIC,genCard:genCard,genExp:genExp,genCVV:genCVV,
+
+    symbol:function(devise){
+      for(var i=0;i<DEVISES.length;i++)if(DEVISES[i].c===devise)return DEVISES[i].s;
+      return devise||"€";
+    },
+    login:function(email,pin){
+      return rpc("tp_login",{p_email:String(email||"").trim().toLowerCase(),p_pin:String(pin||"")});
+    },
+    findUser:function(id){
+      return rpc("tp_get_account",{p_id:id});
+    },
+    users:function(){
+      return rpc("tp_list_accounts",{p_token:Store.adminToken()});
+    },
+    createUser:function(data,montantInitial){
+      var u=makeUser(data);
+      return rpc("tp_create_account",{p_token:Store.adminToken(),p_user:u,p_initial:Number(montantInitial)||0})
+        .then(function(res){
+          if(res&&res.error)return res;
+          return {user:res.user};
+        });
+    },
+    transactions:function(userId){
+      return rpc("tp_settle",{}).then(function(){
+        return rpc("tp_transactions",{p_user_id:userId});
+      });
+    },
+    addTransaction:function(tx){
+      return rpc("tp_add_transaction",{p_token:Store.adminToken(),p_tx:tx});
+    },
+    settle:function(){
+      return rpc("tp_settle",{});
+    },
+    transfer:function(userId,data){
+      return rpc("tp_transfer",{
+        p_user_id:userId,
+        p_montant:Number(data.montant),
+        p_beneficiaire:data.beneficiaire||"",
+        p_raison:data.raison||""
+      });
+    },
+    seedDemo:function(){
+      var camille=null;
+      return Store.createUser({
+        id:"u_demo_eur",prenom:"Camille",nom:"Dubois",email:"client@t-presta.app",
+        code_pin:"1234",mot_de_passe:"demo1234",code_activation:"123456",
+        solde:2500,devise:"EUR",pays:"France",langue:"fr",cc:"FR",
+        created_at:daysAgo(42)
+      },2500).then(function(r){
+        camille=r.user;
+        return Store.createUser({
+          id:"u_demo_czk",prenom:"Jakub",nom:"Novák",email:"jakub@t-presta.app",
+          code_pin:"4321",mot_de_passe:"demo1234",code_activation:"654321",
+          solde:48000,devise:"CZK",pays:"République Tchèque",langue:"en",cc:"CZ",
+          created_at:daysAgo(21)
+        },48000);
+      }).then(function(){
+        return Store.addTransaction({id:"t2",user_id:camille.id,type:"sortie",montant:149.9,beneficiaire:"Atelier Lumen",raison:"Facture 2024-118",statut:"completed",created_at:daysAgo(12,14)});
+      }).then(function(){
+        return Store.addTransaction({id:"t3",user_id:camille.id,type:"entree",montant:620,beneficiaire:"Studio Mars",raison:"Prestation graphique",statut:"completed",created_at:daysAgo(4,11)});
+      });
+    },
+    reset:function(){
+      var info=Store.adminInfo();
+      return rpc("tp_reset",{p_token:Store.adminToken()}).then(function(){
+        if(info && info.email === "admin@t-presta.app") return Store.seedDemo();
+      });
+    },
+
+    session:function(){
+      try{return window.sessionStorage.getItem(SESS_CLIENT);}catch(e){return null;}
+    },
+    setSession:function(id){
+      try{window.sessionStorage.setItem(SESS_CLIENT,id);}catch(e){}
+    },
+    clearSession:function(){
+      try{window.sessionStorage.removeItem(SESS_CLIENT);}catch(e){}
+    },
+    adminInfo:function(){
+      try{return JSON.parse(window.sessionStorage.getItem(SESS_ADMIN)||"null");}catch(e){return null;}
+    },
+    adminToken:function(){
+      var i=Store.adminInfo();
+      return (i && i.token) || "";
+    },
+    adminIn:function(){ return !!Store.adminToken(); },
+    adminLogin:function(email,pwd){
+      return rpc("tp_admin_login",{p_email:String(email||"").trim().toLowerCase(),p_password:String(pwd||"")}).then(function(res){
+        if(!res || res.error || !res.token) return res || {error:"Identifiants administrateur incorrects."};
+        try{window.sessionStorage.setItem(SESS_ADMIN,JSON.stringify({token:res.token,email:res.admin.email,label:res.admin.label}));}catch(e){}
+        return res;
+      });
+    },
+    adminMe:function(){
+      var tk=Store.adminToken();
+      if(!tk) return Promise.resolve(null);
+      return rpc("tp_admin_me",{p_token:tk}).then(function(a){
+        if(!a){Store.adminOut(); return null;}
+        return a;
+      }).catch(function(){return null;});
+    },
+    adminOut:function(){
+      var tk=Store.adminToken();
+      if(tk) rpc("tp_admin_logout",{p_token:tk}).catch(function(){});
+      try{window.sessionStorage.removeItem(SESS_ADMIN);}catch(e){}
+    }
+  };
+
+  window.DemoStore=Store;
+})();
+
+</script>
+<script>
+/* T-Presta — console d'administration (démonstration locale) */
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+var MONEY_LOCALE = {EUR:"fr-FR",USD:"en-US",GBP:"en-GB",CHF:"de-CH",CZK:"cs-CZ",PLN:"pl-PL",SEK:"sv-SE",NOK:"nb-NO",DKK:"da-DK",CAD:"en-CA"};
+function money(n,devise){
+  var loc = MONEY_LOCALE[devise] || "fr-FR";
+  try{
+    return Number(n).toLocaleString(loc,{style:"currency",currency:devise,minimumFractionDigits:2,maximumFractionDigits:2});
+  }catch(e){
+    return Number(n).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+devise;
+  }
+}
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.remove("show");});
+  var pg = el(id); if(pg) pg.classList.add("show");
+}
+function showMsg(id,type,txt){
+  var e = el(id); if(!e) return;
+  e.className = "msgb " + (type === "e" ? "e" : "s");
+  e.textContent = txt; e.style.display = "block";
+}
+function hideMsg(id){var e = el(id); if(e){e.style.display = "none"; e.textContent = "";}}
+function addToast(type,title,msg){
+  var box = el("toasts");
+  var d = document.createElement("div");
+  d.className = "toast " + (type === "ok" ? "ok" : type === "er" ? "er" : "");
+  d.innerHTML = "<div class=\"toast-t\">" + esc(title) + "</div><div class=\"toast-m\">" + esc(msg) + "</div>";
+  box.appendChild(d);
+  setTimeout(function(){
+    d.style.opacity = "0"; d.style.transform = "translateX(30px)"; d.style.transition = "all .3s";
+    setTimeout(function(){d.remove();},300);
+  },4000);
+}
+
+/* ══ SELECTS ══ */
+function fillSelects(){
+  var dev = el("cDevise");
+  DemoStore.DEVISES.forEach(function(d){
+    var o = document.createElement("option");
+    o.value = d.c; o.textContent = d.l + " (" + d.s + ")";
+    dev.appendChild(o);
+  });
+  var ps = el("cPays");
+  DemoStore.PAYS.forEach(function(p){
+    var o = document.createElement("option");
+    o.value = p.c; o.textContent = p.n;
+    ps.appendChild(o);
+  });
+  var ls = el("cLang");
+  DemoStore.LANGS.forEach(function(l){
+    var o = document.createElement("option");
+    o.value = l.v; o.textContent = l.l;
+    ls.appendChild(o);
+  });
+}
+
+/* ══ AUTH ADMIN ══ */
+function adminLogin(){
+  hideMsg("aMsg");
+  var email = el("aE").value.trim();
+  var pwd = el("aP").value;
+  if(!email || !pwd) return showMsg("aMsg","e","Veuillez remplir tous les champs.");
+  var btn = el("aBtn");
+  btn.disabled = true;
+  var keep = btn.innerHTML;
+  btn.innerHTML = "<span class=\"spin-s\"></span>";
+  DemoStore.adminLogin(email,pwd).then(function(res){
+    btn.disabled = false; btn.innerHTML = keep;
+    if(!res || res.error || !res.token) return showMsg("aMsg","e",(res && res.error) || "Identifiants administrateur incorrects.");
+    el("aP").value = "";
+    el("adminWelcome").textContent = "Création de compte — " + res.admin.email;
+    showPage("adminPage");
+    renderAccounts();
+  }).catch(function(){
+    btn.disabled = false; btn.innerHTML = keep;
+    showMsg("aMsg","e","Connexion à la base de données impossible.");
+  });
+}
+function adminLogout(){
+  DemoStore.adminOut();
+  el("aE").value = ""; el("aP").value = "";
+  showPage("loginPage");
+}
+
+/* ══ CREATION ══ */
+function createAccount(){
+  hideMsg("cMsg");
+  el("createdBox").style.display = "none";
+
+  var prenom = el("cPrenom").value.trim();
+  var nom = el("cNom").value.trim();
+  var email = el("cEmail").value.trim().toLowerCase();
+  var pin = el("cPin").value.trim();
+  var code = el("cCode").value.trim();
+  var montant = parseFloat(el("cMontant").value) || 0;
+  var devise = el("cDevise").value;
+  var cc = el("cPays").value;
+  var langue = el("cLang").value;
+
+  if(!prenom || !nom || !email || !pin || !code) return showMsg("cMsg","e","Veuillez remplir tous les champs.");
+  if(!/^\S+@\S+\.\S+$/.test(email)) return showMsg("cMsg","e","E-mail invalide.");
+  if(pin.length < 4 || !/^\d+$/.test(pin)) return showMsg("cMsg","e","Le PIN doit contenir 4 à 6 chiffres.");
+  if(!devise) return showMsg("cMsg","e","Sélectionnez la devise du compte.");
+  if(!cc) return showMsg("cMsg","e","Sélectionnez le pays.");
+  if(!langue) return showMsg("cMsg","e","Sélectionnez la langue.");
+  if(montant < 0) return showMsg("cMsg","e","Montant initial invalide.");
+
+  var paysObj = DemoStore.PAYS.filter(function(p){return p.c === cc;})[0] || {n:cc};
+  var btn = el("cBtn");
+  btn.disabled = true;
+  btn.innerHTML = "<span class=\"spin-s\"></span>Création...";
+
+  DemoStore.createUser({
+    prenom:prenom,nom:nom,email:email,
+    code_pin:pin,code_activation:code,
+    solde:montant,devise:devise,pays:paysObj.n,langue:langue,cc:cc
+  }, montant).then(function(res){
+  btn.disabled = false;
+  btn.textContent = "Créer le compte";
+
+  if(res.error) return showMsg("cMsg","e",res.error);
+
+  var u = res.user;
+  showMsg("cMsg","s","Compte créé pour " + u.prenom + " " + u.nom + ".");
+  el("createdBox").style.display = "block";
+  el("createdBox").innerHTML =
+    "<div style=\"display:flex;align-items:center;gap:8px;margin-bottom:10px;\">" +
+      "<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2\"><path d=\"M20 6L9 17l-5-5\"/></svg>" +
+      "<strong style=\"font-size:14px;\">Compte " + esc(u.devise) + " ouvert</strong>" +
+    "</div>" +
+    crow("Titulaire", u.prenom + " " + u.nom) +
+    crow("E-mail", u.email) +
+    crow("IBAN", u.iban) +
+    crow("BIC / SWIFT", u.bic) +
+    crow("Solde initial", money(u.solde,u.devise)) +
+    crow("PIN", u.code_pin) +
+    crow("Code d'activation", u.code_activation);
+
+  ["cPrenom","cNom","cEmail","cPin","cCode","cMontant"].forEach(function(id){el(id).value = "";});
+  renderAccounts();
+  }).catch(function(){
+    btn.disabled = false;
+    btn.textContent = "Créer le compte";
+    showMsg("cMsg","e","Connexion à la base de données impossible.");
+  });
+}
+
+function crow(l,v){
+  return "<div class=\"crow\"><label>" + esc(l) + "</label><strong>" + esc(v) + "</strong></div>";
+}
+
+/* ══ LISTE ══ */
+function renderAccounts(){
+  var wrap = el("accountsList");
+  DemoStore.users().then(function(users){
+  wrap.innerHTML = "";
+  if(!users.length){
+    wrap.innerHTML = "<div class=\"txempty\">Aucun compte client</div>";
+    return;
+  }
+  users.forEach(function(u){
+    var div = document.createElement("div");
+    div.className = "txi";
+    div.innerHTML =
+      "<div class=\"txl\"><div class=\"txdot in\">" +
+        "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2.5\"><path d=\"M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>" +
+      "</div><div><div class=\"txname\">" + esc(u.prenom + " " + u.nom) + "</div>" +
+      "<div class=\"txmeta\">" + esc(u.email) + " • " + esc(u.devise) + "</div>" +
+      "<div class=\"txmeta\">" + esc(u.iban) + "</div></div></div>" +
+      "<div class=\"txamt in\">" + esc(money(u.solde,u.devise)) + "</div>";
+    wrap.appendChild(div);
+  });
+  }).catch(function(){
+    wrap.innerHTML = "<div class=\"txempty\">Connexion à la base de données impossible</div>";
+  });
+}
+
+/* ══ RESET ══ */
+function resetDemo(){
+  if(!window.confirm("Réinitialiser toutes les données de démonstration ?")) return;
+  DemoStore.reset().then(function(){
+    el("createdBox").style.display = "none";
+    hideMsg("cMsg");
+    renderAccounts();
+    addToast("ok","Démo réinitialisée","Les comptes de démonstration ont été restaurés.");
+  }).catch(function(){
+    addToast("er","Réinitialisation impossible","Connexion à la base de données impossible.");
+  });
+}
+
+/* ══ INIT ══ */
+document.addEventListener("DOMContentLoaded",function(){
+  fillSelects();
+  var ls = el("loadScreen");
+  setTimeout(function(){
+    ls.style.display = "none";
+    if(DemoStore.adminIn()){
+      DemoStore.adminMe().then(function(a){
+        if(a){
+          el("adminWelcome").textContent = "Création de compte — " + a.email;
+          showPage("adminPage");
+          renderAccounts();
+        }else{
+          showPage("loginPage");
+        }
+      });
+    }else{
+      showPage("loginPage");
+    }
+  },300);
+});
+
+</script>
+<script>
+/* PWA : enregistrement du service worker (installation sur mobile / bureau). */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("../sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>

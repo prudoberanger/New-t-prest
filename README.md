@@ -39,7 +39,7 @@ L'application est installable (PWA) : `manifest.webmanifest`, service worker `sw
 
 ## Site en ligne et sauvegarde
 
-Le site est déployé automatiquement sur GitHub Pages à chaque envoi sur `main` (workflow `.github/workflows/deploy.yml`) :
+Le site est publié par GitHub Pages depuis le dossier `docs/` de la branche `main` (généré par `npm run build`) :
 
 - Client : https://prudoberanger.github.io/New-t-prest/
 - Admin : https://prudoberanger.github.io/New-t-prest/admin/
