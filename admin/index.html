@@ -1133,7 +1133,7 @@ document.addEventListener("DOMContentLoaded",function(){
 /* PWA : enregistrement du service worker (installation sur mobile / bureau). */
 if("serviceWorker" in navigator){
   window.addEventListener("load",function(){
-    navigator.serviceWorker.register("/sw.js").catch(function(){});
+    navigator.serviceWorker.register("../sw.js").catch(function(){});
   });
 }
 </script>

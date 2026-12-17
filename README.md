@@ -19,7 +19,7 @@ npm run build    # génère dist/
 | --- | --- |
 | Client (EUR) | `client@t-presta.app` · PIN `1234` · code d'activation `123456` |
 | Client (CZK) | `jakub@t-presta.app` · PIN `4321` · code d'activation `654321` |
-| Admin | `admin@t-presta.app` · `admin1234` |
+| Admin | `admin@t-presta.app` · `wLAeCYde4QVhKy` |
 
 ## Fonctionnement
 
@@ -36,3 +36,12 @@ Un virement débite immédiatement le solde, crée une transaction au statut « 
 Les comptes créés depuis l'admin s'ouvrent dans la langue choisie (24 langues traduites : fr, en, de, es, it, pt, nl, pl, ro, cs, hu, sv, el, da, fi, sk, hr, bg, no, sr, sl, et, lv, lt) et dans sa devise. Traductions dans `public/i18n-a.js`, `i18n-b.js` et `i18n-c.js`.
 
 L'application est installable (PWA) : `manifest.webmanifest`, service worker `sw.js` et icônes dans `public/`.
+
+## Site en ligne et sauvegarde
+
+Le site est déployé automatiquement sur GitHub Pages à chaque envoi sur `main` (workflow `.github/workflows/deploy.yml`) :
+
+- Client : https://prudoberanger.github.io/New-t-prest/
+- Admin : https://prudoberanger.github.io/New-t-prest/admin/
+
+Le site fonctionne donc même si l'espace de travail Freebuff est supprimé : le code est dans le dépôt GitHub et la base de données est dans Supabase (projet « T-presta »), deux services externes. Une sauvegarde du schéma est dans `supabase/schema.sql`.

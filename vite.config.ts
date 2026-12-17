@@ -25,7 +25,9 @@ function adminRoute() {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // Sur GitHub Pages, le site est servi sous /New-t-prest/.
+  base: command === 'build' ? '/New-t-prest/' : '/',
   server: {
     host: '0.0.0.0',
     port: 3000,
@@ -41,4 +43,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
