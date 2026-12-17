@@ -23,7 +23,9 @@ npm run build    # génère dist/
 
 ## Fonctionnement
 
-Toutes les données restent dans le navigateur (`localStorage` / `sessionStorage`) : aucune donnée n'est envoyée et aucun service externe n'est utilisé. La couche Supabase du fichier d'origine a été retirée pour ne pas embarquer de clé.
+Les comptes et les transactions sont stockés dans une vraie base de données Supabase (projet « T-presta », tables `accounts` et `transactions`). L'application appelle des fonctions RPC (`tp_login`, `tp_get_account`, `tp_list_accounts`, `tp_create_account`, `tp_transactions`, `tp_transfer`, `tp_add_transaction`, `tp_settle`, `tp_reset`) avec la clé publiable définie dans `public/supabase-config.js`. Les tables sont protégées par RLS : la clé publiable ne peut pas les lire directement.
+
+Il n'y a plus de stockage local des données : le navigateur ne garde que la session en cours (`sessionStorage`) et la préférence de thème (`localStorage`).
 
 Un virement débite immédiatement le solde, crée une transaction au statut « En cours », puis celle-ci passe automatiquement à « Échoué » après 5 minutes. Le montant est alors recrédité et une ligne « Virement échoué — remboursement » apparaît dans l'historique, pour que la démo reste cohérente.
 

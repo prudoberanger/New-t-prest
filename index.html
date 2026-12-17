@@ -892,13 +892,17 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
 
 </div><!-- /wrap -->
 
+<script src="/supabase-config.js"></script>
 <script>
-/* T-Presta — démonstration locale.
-   Tout est stocké dans le navigateur (localStorage) : aucune donnée n'est envoyée. */
+/* T-Presta — stockage Supabase (base de données réelle).
+   Les comptes et les transactions sont dans Supabase ; le navigateur ne garde
+   que la session en cours (sessionStorage) et la préférence de thème. */
 (function () {
   "use strict";
 
-  var KEY = "tpresta.demo.v8";
+  var CFG = window.TP_SUPABASE || {};
+  var SB_URL = String(CFG.url || "").replace(/\/$/, "");
+  var SB_KEY = CFG.anonKey || "";
   var ADMIN = { email: "admin@t-presta.app", mot_de_passe: "admin1234" };
 
   /* ══ PAYS ══ */
@@ -923,11 +927,11 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
   /* IBAN lengths per country code */
   var IBAN_LEN = {AL:28,AD:24,AT:20,BY:28,BE:16,BA:20,BG:22,HR:21,CY:28,CZ:24,DK:18,EE:20,FI:18,FR:27,DE:22,GR:27,HU:28,IE:22,IS:26,IT:27,XK:20,LV:21,LI:21,LT:20,LU:20,MK:19,MT:31,MD:24,MC:27,ME:22,NO:15,NL:18,PL:28,PT:25,CZ:24,RO:24,GB:22,SM:27,RS:22,SK:24,SI:19,SE:24,CH:21,UA:29,VA:22};
 
-      /* Langues réellement traduites dans l'interface (les autres retombaient sur l'anglais). */
-    var LANGS = [
-      {v:"fr",l:"Français"},{v:"en",l:"English"},{v:"de",l:"Deutsch"},
-      {v:"es",l:"Español"},{v:"it",l:"Italiano"}
-    ];
+  /* Langues réellement traduites dans l'interface. */
+  var LANGS = [
+    {v:"fr",l:"Français"},{v:"en",l:"English"},{v:"de",l:"Deutsch"},
+    {v:"es",l:"Español"},{v:"it",l:"Italiano"}
+  ];
 
   /* Devise choisie à la création du compte (une seule devise par compte) */
   var DEVISES = [
@@ -973,21 +977,28 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
   function genExp(){var y=(new Date().getFullYear()+3)%100;return String(Math.floor(Math.random()*12)+1).padStart(2,"0")+"/"+String(y).padStart(2,"0");}
   function genCVV(){return rnd(3);}
 
-  /* ══ STOCKAGE ══ */
-  function read(){
-    try{
-      var raw=window.localStorage.getItem(KEY);
-      if(raw)return JSON.parse(raw);
-    }catch(e){}
-    return null;
+  /* ══ ACCÈS SUPABASE (fonctions RPC) ══ */
+  function rpc(fn, args){
+    return fetch(SB_URL + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(args || {})
+    }).then(function (res) {
+      return res.text().then(function (txt) {
+        if (!res.ok) throw new Error(txt || ("HTTP " + res.status));
+        return txt ? JSON.parse(txt) : null;
+      });
+    });
   }
-  function write(d){
-    try{window.localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}
-  }
+
   function makeUser(o){
     return {
       id:o.id||uid(),
-      prenom:o.prenom,nom:o.nom,email:o.email,
+      prenom:o.prenom,nom:o.nom,email:String(o.email||"").trim().toLowerCase(),
       code_pin:o.code_pin,mot_de_passe:o.mot_de_passe||"",
       code_activation:o.code_activation||"",
       solde:Number(o.solde)||0,devise:o.devise||"EUR",
@@ -1004,156 +1015,82 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
     d.setHours(h||10,15,0,0);
     return d.toISOString();
   }
-  function seed(){
-    var db={users:[],transactions:[]};
-    var camille=makeUser({
-      id:"u_demo_eur",prenom:"Camille",nom:"Dubois",email:"client@t-presta.app",
-      code_pin:"1234",mot_de_passe:"demo1234",code_activation:"123456",
-      solde:2500,devise:"EUR",pays:"France",langue:"fr",cc:"FR",
-      created_at:daysAgo(42)
-    });
-    var jakub=makeUser({
-      id:"u_demo_czk",prenom:"Jakub",nom:"Novák",email:"jakub@t-presta.app",
-      code_pin:"4321",mot_de_passe:"demo1234",code_activation:"654321",
-      solde:48000,devise:"CZK",      pays:"République Tchèque",langue:"en",cc:"CZ",
-      created_at:daysAgo(21)
-    });
-    db.users.push(camille,jakub);
-    db.transactions.push(
-      {id:"t1",user_id:camille.id,type:"entree",montant:2500,beneficiaire:"T-Presta",raison:"Dépôt initial",statut:"completed",created_at:daysAgo(42,9)},
-      {id:"t2",user_id:camille.id,type:"sortie",montant:149.9,beneficiaire:"Atelier Lumen",raison:"Facture 2024-118",statut:"completed",created_at:daysAgo(12,14)},
-      {id:"t3",user_id:camille.id,type:"entree",montant:620,beneficiaire:"Studio Mars",raison:"Prestation graphique",statut:"completed",created_at:daysAgo(4,11)},
-      {id:"t4",user_id:jakub.id,type:"entree",montant:48000,beneficiaire:"T-Presta",raison:"Dépôt initial",statut:"completed",created_at:daysAgo(21,8)}
-    );
-    write(db);
-    return db;
-  }
-  function db(){
-    var d=read();
-    if(!d||!d.users){return seed();}
-    return settle(d);
-  }
 
   /* Délai avant qu'un virement « en cours » ne passe « échoué » (5 min). */
   var FAIL_DELAY = 5 * 60 * 1000;
-
-  /* Tout virement en cours dont l'échéance est passée devient « échoué ». */
-  function settle(d){
-    var now=Date.now(), changed=false;
-    d.transactions=d.transactions||[];
-    var refunds=[];
-    for(var i=0;i<d.transactions.length;i++){
-      var tx=d.transactions[i];
-      if(tx.statut==="en_cours"&&tx.fail_at&&Date.parse(tx.fail_at)<=now){
-        tx.statut="echoue";
-        tx.updated_at=new Date().toISOString();
-        tx.refunded=true;
-        /* Le montant débité est recrédité : l'échec ne doit pas amputer le solde. */
-        for(var j=0;j<d.users.length;j++){
-          if(d.users[j].id===tx.user_id){
-            d.users[j].solde=Number(d.users[j].solde)+Number(tx.montant);
-            break;
-          }
-        }
-        refunds.push({
-          id:"t"+now.toString(36)+Math.random().toString(36).slice(2,6)+i,
-          user_id:tx.user_id,type:"entree",montant:Number(tx.montant),
-          beneficiaire:"T-Presta",raison:"Virement échoué — remboursement",
-          statut:"completed",refund_of:tx.id,
-          created_at:new Date(now).toISOString()
-        });
-        changed=true;
-      }
-    }
-    if(refunds.length)d.transactions=d.transactions.concat(refunds);
-    if(changed)write(d);
-    return d;
-  }
 
   var SESS_CLIENT="tpresta.session", SESS_ADMIN="tpresta.admin";
 
   /* ══ API ══ */
   var Store={
-    KEY:KEY,ADMIN:ADMIN,PAYS:PAYS,LANGS:LANGS,DEVISES:DEVISES,
+    ADMIN:ADMIN,PAYS:PAYS,LANGS:LANGS,DEVISES:DEVISES,
     FAIL_DELAY:FAIL_DELAY,
     genIBAN:genIBAN,genBIC:genBIC,genCard:genCard,genExp:genExp,genCVV:genCVV,
-    settle:function(){return settle(db());},
 
     symbol:function(devise){
       for(var i=0;i<DEVISES.length;i++)if(DEVISES[i].c===devise)return DEVISES[i].s;
       return devise||"€";
     },
-    users:function(){return db().users.slice();},
-    findUser:function(id){
-      var us=db().users;
-      for(var i=0;i<us.length;i++)if(us[i].id===id)return us[i];
-      return null;
+    login:function(email,pin){
+      return rpc("tp_login",{p_email:String(email||"").trim().toLowerCase(),p_pin:String(pin||"")});
     },
-    findByEmail:function(email){
-      email=String(email||"").trim().toLowerCase();
-      var us=db().users;
-      for(var i=0;i<us.length;i++)if(us[i].email===email)return us[i];
-      return null;
+    findUser:function(id){
+      return rpc("tp_get_account",{p_id:id});
+    },
+    users:function(){
+      return rpc("tp_list_accounts",{});
     },
     createUser:function(data,montantInitial){
-      var d=db();
-      if(Store.findByEmail(data.email))return {error:"Cet e-mail est déjà utilisé."};
       var u=makeUser(data);
-      d.users.push(u);
-      if(Number(montantInitial)>0){
-        d.transactions.push({
-          id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-          user_id:u.id,type:"entree",montant:Number(montantInitial),
-          beneficiaire:"T-Presta",raison:"Dépôt initial",statut:"completed",
-          created_at:new Date().toISOString()
+      return rpc("tp_create_account",{p_user:u,p_initial:Number(montantInitial)||0})
+        .then(function(res){
+          if(res&&res.error)return res;
+          return {user:res.user};
         });
-      }
-      write(d);
-      return {user:u};
-    },
-    updateUser:function(id,patch){
-      var d=db();
-      for(var i=0;i<d.users.length;i++){
-        if(d.users[i].id===id){Object.assign(d.users[i],patch);write(d);return d.users[i];}
-      }
-      return null;
-    },
-    deleteUser:function(id){
-      var d=db();
-      d.users=d.users.filter(function(u){return u.id!==id;});
-      d.transactions=d.transactions.filter(function(t){return t.user_id!==id;});
-      write(d);
     },
     transactions:function(userId){
-      return db().transactions
-        .filter(function(t){return t.user_id===userId;})
-        .sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+      return rpc("tp_settle",{}).then(function(){
+        return rpc("tp_transactions",{p_user_id:userId});
+      });
     },
     addTransaction:function(tx){
-      var d=db();
-      tx.id=tx.id||("t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-      tx.statut=tx.statut||"completed";
-      tx.created_at=tx.created_at||new Date().toISOString();
-      d.transactions.push(tx);
-      write(d);
-      return tx;
+      return rpc("tp_add_transaction",{p_tx:tx});
+    },
+    settle:function(){
+      return rpc("tp_settle",{});
     },
     transfer:function(userId,data){
-      var u=Store.findUser(userId);
-      if(!u)return {error:"no_account"};
-      var amt=Number(data.montant);
-      if(!(amt>0))return {error:"invalid_amount"};
-      if(amt>Number(u.solde))return {error:"insufficient"};
-      Store.updateUser(u.id,{solde:Number(u.solde)-amt});
-      var tx=Store.addTransaction({
-        user_id:u.id,type:"sortie",montant:amt,
-        beneficiaire:data.beneficiaire,raison:data.raison,
-        statut:"en_cours",
-        fail_at:new Date(Date.now()+FAIL_DELAY).toISOString()
+      return rpc("tp_transfer",{
+        p_user_id:userId,
+        p_montant:Number(data.montant),
+        p_beneficiaire:data.beneficiaire||"",
+        p_raison:data.raison||""
       });
-      return {ok:true,transaction:tx};
     },
-    reset:function(){seed();},
+    seedDemo:function(){
+      var camille=null;
+      return Store.createUser({
+        id:"u_demo_eur",prenom:"Camille",nom:"Dubois",email:"client@t-presta.app",
+        code_pin:"1234",mot_de_passe:"demo1234",code_activation:"123456",
+        solde:2500,devise:"EUR",pays:"France",langue:"fr",cc:"FR",
+        created_at:daysAgo(42)
+      },2500).then(function(r){
+        camille=r.user;
+        return Store.createUser({
+          id:"u_demo_czk",prenom:"Jakub",nom:"Novák",email:"jakub@t-presta.app",
+          code_pin:"4321",mot_de_passe:"demo1234",code_activation:"654321",
+          solde:48000,devise:"CZK",pays:"République Tchèque",langue:"en",cc:"CZ",
+          created_at:daysAgo(21)
+        },48000);
+      }).then(function(){
+        return Store.addTransaction({id:"t2",user_id:camille.id,type:"sortie",montant:149.9,beneficiaire:"Atelier Lumen",raison:"Facture 2024-118",statut:"completed",created_at:daysAgo(12,14)});
+      }).then(function(){
+        return Store.addTransaction({id:"t3",user_id:camille.id,type:"entree",montant:620,beneficiaire:"Studio Mars",raison:"Prestation graphique",statut:"completed",created_at:daysAgo(4,11)});
+      });
+    },
+    reset:function(){
+      return rpc("tp_reset",{}).then(function(){return Store.seedDemo();});
+    },
 
     session:function(){
       try{return window.sessionStorage.getItem(SESS_CLIENT);}catch(e){return null;}
@@ -1319,16 +1256,19 @@ function doLogin(){
   var keep = btn.innerHTML;
   btn.innerHTML = "<span class=\"spin-s\"></span>";
 
-  var u = DemoStore.findByEmail(email);
-  if(!u || u.code_pin !== pin){
+  DemoStore.login(email, pin).then(function(u){
     btn.disabled = false; btn.innerHTML = keep;
-    return showMsg("msgLog","e",t("err_bad_login"));
-  }
-  CU = u;
-  DemoStore.setSession(u.id);
-  btn.disabled = false; btn.innerHTML = keep;
-  applyTx(u.langue || "fr");
-  loadDash();
+    if(!u || u.code_pin !== pin){
+      return showMsg("msgLog","e",t("err_bad_login"));
+    }
+    CU = u;
+    DemoStore.setSession(u.id);
+    applyTx(u.langue || "fr");
+    loadDash();
+  }).catch(function(){
+    btn.disabled = false; btn.innerHTML = keep;
+    showMsg("msgLog","e",t("err_bad_login"));
+  });
 }
 
 /* ══ DASHBOARD ══ */
@@ -1360,23 +1300,35 @@ var settleTimer = null;
 function scheduleSettle(){
   if(settleTimer){clearTimeout(settleTimer); settleTimer = null;}
   if(!CU) return;
-  var pending = DemoStore.transactions(CU.id).filter(function(tx){return tx.statut === "en_cours" && tx.fail_at;});
-  if(!pending.length) return;
-  var delay = Math.min.apply(null, pending.map(function(tx){return Date.parse(tx.fail_at) - Date.now();}));
-  settleTimer = setTimeout(function(){
-    var ids = pending.map(function(tx){return tx.id;});
-    DemoStore.settle();
-    var failed = DemoStore.transactions(CU.id).filter(function(tx){return ids.indexOf(tx.id) !== -1 && tx.statut === "echoue";});
-    CU = DemoStore.findUser(CU.id) || CU;
-    loadDash();
-    if(failed.length) addToast("er", t("statut_echoue"), t("echoue_msg") + " " + t("vir_refund"));
-  }, Math.max(delay, 250));
+  var uid = CU.id;
+  DemoStore.transactions(uid).then(function(list){
+    if(!CU || CU.id !== uid) return;
+    var pending = list.filter(function(tx){return tx.statut === "en_cours" && tx.fail_at;});
+    if(!pending.length) return;
+    var delay = Math.min.apply(null, pending.map(function(tx){return Date.parse(tx.fail_at) - Date.now();}));
+    settleTimer = setTimeout(function(){
+      var ids = pending.map(function(tx){return tx.id;});
+      DemoStore.settle().then(function(){
+        return DemoStore.transactions(uid);
+      }).then(function(all){
+        var failed = all.filter(function(tx){return ids.indexOf(tx.id) !== -1 && tx.statut === "echoue";});
+        return DemoStore.findUser(uid).then(function(u){
+          if(!CU || CU.id !== uid) return;
+          CU = u || CU;
+          loadDash();
+          if(failed.length) addToast("er", t("statut_echoue"), t("echoue_msg") + " " + t("vir_refund"));
+        });
+      });
+    }, Math.max(delay, 250));
+  }).catch(function(){});
 }
 
 function loadTx(){
   var wrap = el("txWrap");
   if(!CU){ wrap.innerHTML = "<div class=\"txempty\">" + t("no_tx") + "</div>"; return; }
-  var list = DemoStore.transactions(CU.id);
+  var uid = CU.id;
+  DemoStore.transactions(uid).then(function(list){
+  if(!CU || CU.id !== uid) return;
   wrap.innerHTML = "";
   var totalIn = 0, totalOut = 0;
   if(!list.length){
@@ -1406,6 +1358,11 @@ function loadTx(){
   });
   setTxt("statIn","+ " + money(totalIn));
   setTxt("statOut","- " + money(totalOut));
+  }).catch(function(){
+    wrap.innerHTML = "<div class=\"txempty\">" + t("no_tx") + "</div>";
+    setTxt("statIn","+ " + money(0));
+    setTxt("statOut","- " + money(0));
+  });
 }
 
 /* ══ LOGOUT ══ */
@@ -1499,18 +1456,26 @@ function startProg(){
       setTxt("pstatus", t("wait_confirm"));
       setTimeout(function(){
         sw.style.display = "none";
-        var res = DemoStore.transfer(CU.id, {montant:VD.amt, beneficiaire:VD.name, raison:VD.rsn});
-        if(res.error){
+        var uid = CU.id;
+        DemoStore.transfer(uid, {montant:VD.amt, beneficiaire:VD.name, raison:VD.rsn}).then(function(res){
+          if(!res || res.error){
+            fb.style.display = "block";
+            setTxt("pstatus","");
+            setTxt("tx-echoue-msg", t("err_" + ((res && res.error) || "invalid_amount")));
+            return;
+          }
+          fill.style.width = "100%"; setTxt("ppct","100%");
+          setTxt("pstatus", t("statut_en_cours"));
+          addToast("ok", t("vir_pending"), money(VD.amt) + " → " + VD.name + " · " + t("vir_pending_msg"));
+          DemoStore.findUser(uid).then(function(u){
+            if(u) CU = u;
+            setTimeout(function(){ virReset(); loadDash(); goTab("tabW"); }, 1600);
+          });
+        }).catch(function(){
           fb.style.display = "block";
           setTxt("pstatus","");
-          setTxt("tx-echoue-msg", t("err_" + (res.error || "invalid_amount")));
-          return;
-        }
-        fill.style.width = "100%"; setTxt("ppct","100%");
-        setTxt("pstatus", t("statut_en_cours"));
-        addToast("ok", t("vir_pending"), money(VD.amt) + " → " + VD.name + " · " + t("vir_pending_msg"));
-        CU = DemoStore.findUser(CU.id);
-        setTimeout(function(){ virReset(); loadDash(); goTab("tabW"); }, 1600);
+          setTxt("tx-echoue-msg", t("err_invalid_amount"));
+        });
       }, 1400);
     }
   }, 500);
@@ -1564,12 +1529,11 @@ document.addEventListener("DOMContentLoaded",function(){
   setTimeout(function(){
     ls.style.display = "none";
     var sid = DemoStore.session();
-    var u = sid ? DemoStore.findUser(sid) : null;
-    if(u){
-      CU = u; applyTx(u.langue || "fr"); loadDash();
-    }else{
-      showPage("authPage"); gotoLogin();
-    }
+    if(!sid){ showPage("authPage"); gotoLogin(); return; }
+    DemoStore.findUser(sid).then(function(u){
+      if(u){ CU = u; applyTx(u.langue || "fr"); loadDash(); }
+      else { DemoStore.clearSession(); showPage("authPage"); gotoLogin(); }
+    }).catch(function(){ showPage("authPage"); gotoLogin(); });
   }, 600);
 });
 
