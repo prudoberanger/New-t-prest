@@ -927,10 +927,16 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
   /* IBAN lengths per country code */
   var IBAN_LEN = {AL:28,AD:24,AT:20,BY:28,BE:16,BA:20,BG:22,HR:21,CY:28,CZ:24,DK:18,EE:20,FI:18,FR:27,DE:22,GR:27,HU:28,IE:22,IS:26,IT:27,XK:20,LV:21,LI:21,LT:20,LU:20,MK:19,MT:31,MD:24,MC:27,ME:22,NO:15,NL:18,PL:28,PT:25,CZ:24,RO:24,GB:22,SM:27,RS:22,SK:24,SI:19,SE:24,CH:21,UA:29,VA:22};
 
-  /* Langues réellement traduites dans l'interface. */
+  /* Langues traduites dans l'interface (24 langues). */
   var LANGS = [
     {v:"fr",l:"Français"},{v:"en",l:"English"},{v:"de",l:"Deutsch"},
-    {v:"es",l:"Español"},{v:"it",l:"Italiano"}
+    {v:"es",l:"Español"},{v:"it",l:"Italiano"},{v:"pt",l:"Português"},
+    {v:"nl",l:"Nederlands"},{v:"pl",l:"Polski"},{v:"ro",l:"Română"},
+    {v:"cs",l:"Čeština"},{v:"hu",l:"Magyar"},{v:"sv",l:"Svenska"},
+    {v:"el",l:"Ελληνικά"},{v:"da",l:"Dansk"},{v:"fi",l:"Suomi"},
+    {v:"sk",l:"Slovenčina"},{v:"hr",l:"Hrvatski"},{v:"bg",l:"Български"},
+    {v:"no",l:"Norsk"},{v:"sr",l:"Српски"},{v:"sl",l:"Slovenščina"},
+    {v:"et",l:"Eesti"},{v:"lv",l:"Latviešu"},{v:"lt",l:"Lietuvių"}
   ];
 
   /* Devise choisie à la création du compte (une seule devise par compte) */
@@ -1038,11 +1044,11 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
       return rpc("tp_get_account",{p_id:id});
     },
     users:function(){
-      return rpc("tp_list_accounts",{});
+      return rpc("tp_list_accounts",{p_token:Store.adminToken()});
     },
     createUser:function(data,montantInitial){
       var u=makeUser(data);
-      return rpc("tp_create_account",{p_user:u,p_initial:Number(montantInitial)||0})
+      return rpc("tp_create_account",{p_token:Store.adminToken(),p_user:u,p_initial:Number(montantInitial)||0})
         .then(function(res){
           if(res&&res.error)return res;
           return {user:res.user};
@@ -1054,7 +1060,7 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
       });
     },
     addTransaction:function(tx){
-      return rpc("tp_add_transaction",{p_tx:tx});
+      return rpc("tp_add_transaction",{p_token:Store.adminToken(),p_tx:tx});
     },
     settle:function(){
       return rpc("tp_settle",{});
@@ -1089,7 +1095,10 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
       });
     },
     reset:function(){
-      return rpc("tp_reset",{}).then(function(){return Store.seedDemo();});
+      var info=Store.adminInfo();
+      return rpc("tp_reset",{p_token:Store.adminToken()}).then(function(){
+        if(info && info.email === "admin@t-presta.app") return Store.seedDemo();
+      });
     },
 
     session:function(){
@@ -1101,17 +1110,32 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
     clearSession:function(){
       try{window.sessionStorage.removeItem(SESS_CLIENT);}catch(e){}
     },
-    adminIn:function(){
-      try{return window.sessionStorage.getItem(SESS_ADMIN)==="1";}catch(e){return false;}
+    adminInfo:function(){
+      try{return JSON.parse(window.sessionStorage.getItem(SESS_ADMIN)||"null");}catch(e){return null;}
     },
+    adminToken:function(){
+      var i=Store.adminInfo();
+      return (i && i.token) || "";
+    },
+    adminIn:function(){ return !!Store.adminToken(); },
     adminLogin:function(email,pwd){
-      if(String(email).trim().toLowerCase()!==ADMIN.email||pwd!==ADMIN.mot_de_passe){
-        return {error:"Identifiants administrateur incorrects."};
-      }
-      try{window.sessionStorage.setItem(SESS_ADMIN,"1");}catch(e){}
-      return {ok:true};
+      return rpc("tp_admin_login",{p_email:String(email||"").trim().toLowerCase(),p_password:String(pwd||"")}).then(function(res){
+        if(!res || res.error || !res.token) return res || {error:"Identifiants administrateur incorrects."};
+        try{window.sessionStorage.setItem(SESS_ADMIN,JSON.stringify({token:res.token,email:res.admin.email,label:res.admin.label}));}catch(e){}
+        return res;
+      });
+    },
+    adminMe:function(){
+      var tk=Store.adminToken();
+      if(!tk) return Promise.resolve(null);
+      return rpc("tp_admin_me",{p_token:tk}).then(function(a){
+        if(!a){Store.adminOut(); return null;}
+        return a;
+      }).catch(function(){return null;});
     },
     adminOut:function(){
+      var tk=Store.adminToken();
+      if(tk) rpc("tp_admin_logout",{p_token:tk}).catch(function(){});
       try{window.sessionStorage.removeItem(SESS_ADMIN);}catch(e){}
     }
   };
@@ -1137,11 +1161,11 @@ window.TP_TX = {
 
   /* Statuts des virements (débit immédiat, échec après 5 minutes). */
   var extra = {
-    fr:{statut_en_cours:"En cours",statut_echoue:"Échoué",vir_pending:"Virement en cours",vir_pending_msg:"Statut en cours : il passera « Échoué » après 5 minutes.",vir_refund:"Le montant a été recrédité sur votre compte."},
-    en:{statut_en_cours:"Pending",statut_echoue:"Failed",vir_pending:"Transfer pending",vir_pending_msg:"Status pending: it will be marked “Failed” after 5 minutes.",vir_refund:"The amount has been refunded to your account."},
-    de:{statut_en_cours:"In Bearbeitung",statut_echoue:"Fehlgeschlagen",vir_pending:"Überweisung in Bearbeitung",vir_pending_msg:"Status in Bearbeitung: nach 5 Minuten wird sie als „Fehlgeschlagen“ markiert.",vir_refund:"Der Betrag wurde Ihrem Konto wieder gutgeschrieben."},
-    es:{statut_en_cours:"En curso",statut_echoue:"Fallida",vir_pending:"Transferencia en curso",vir_pending_msg:"Estado en curso: se marcará como «Fallida» después de 5 minutos.",vir_refund:"El importe se ha abonado de nuevo en su cuenta."},
-    it:{statut_en_cours:"In corso",statut_echoue:"Fallito",vir_pending:"Bonifico in corso",vir_pending_msg:"Stato in corso: sarà contrassegnato come “Fallito” dopo 5 minuti.",vir_refund:"L'importo è stato riaccreditato sul tuo conto."}
+    fr:{statut_en_cours:"En cours",statut_echoue:"Échoué",vir_pending:"Virement en cours",vir_pending_msg:"Le virement est en cours.",vir_refund:"Le montant a été recrédité sur votre compte."},
+    en:{statut_en_cours:"Pending",statut_echoue:"Failed",vir_pending:"Transfer in progress",vir_pending_msg:"The transfer is in progress.",vir_refund:"The amount has been refunded to your account."},
+    de:{statut_en_cours:"In Bearbeitung",statut_echoue:"Fehlgeschlagen",vir_pending:"Überweisung in Bearbeitung",vir_pending_msg:"Die Überweisung ist in Bearbeitung.",vir_refund:"Der Betrag wurde Ihrem Konto wieder gutgeschrieben."},
+    es:{statut_en_cours:"En curso",statut_echoue:"Fallida",vir_pending:"Transferencia en curso",vir_pending_msg:"La transferencia está en curso.",vir_refund:"El importe se ha abonado de nuevo en su cuenta."},
+    it:{statut_en_cours:"In corso",statut_echoue:"Fallito",vir_pending:"Bonifico in corso",vir_pending_msg:"Il bonifico è in corso.",vir_refund:"L'importo è stato riaccreditato sul tuo conto."}
   };
   Object.keys(extra).forEach(function (l) { Object.assign(TX[l], extra[l]); });
 
@@ -1157,6 +1181,9 @@ window.TP_TX = {
 })();
 
 </script>
+<script src="/i18n-a.js"></script>
+<script src="/i18n-b.js"></script>
+<script src="/i18n-c.js"></script>
 <script>
 /* T-Presta — espace client (démonstration locale) */
 var TX = window.TP_TX;
@@ -1201,7 +1228,7 @@ function applyTx(lang){
 }
 
 /* ══ LANGUE DES DATES ══ */
-var DATE_LOCALE = {fr:"fr-FR",en:"en-GB",de:"de-DE",es:"es-ES",it:"it-IT"};
+var DATE_LOCALE = {fr:"fr-FR",en:"en-GB",de:"de-DE",es:"es-ES",it:"it-IT",pt:"pt-PT",nl:"nl-NL",pl:"pl-PL",ro:"ro-RO",cs:"cs-CZ",hu:"hu-HU",sv:"sv-SE",el:"el-GR",da:"da-DK",fi:"fi-FI",sk:"sk-SK",hr:"hr-HR",bg:"bg-BG",no:"nb-NO",sr:"sr-RS",sl:"sl-SI",et:"et-EE",lv:"lv-LV",lt:"lt-LT"};
 function dateLocale(){return DATE_LOCALE[CUR_LANG] || "fr-FR";}
 
 /* Libellés connus enregistrés dans l'historique, affichés dans la langue du compte. */
@@ -1466,7 +1493,7 @@ function startProg(){
           }
           fill.style.width = "100%"; setTxt("ppct","100%");
           setTxt("pstatus", t("statut_en_cours"));
-          addToast("ok", t("vir_pending"), money(VD.amt) + " → " + VD.name + " · " + t("vir_pending_msg"));
+          addToast("ok", t("vir_pending"), t("vir_pending_msg"));
           DemoStore.findUser(uid).then(function(u){
             if(u) CU = u;
             setTimeout(function(){ virReset(); loadDash(); goTab("tabW"); }, 1600);

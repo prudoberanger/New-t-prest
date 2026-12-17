@@ -23,12 +23,16 @@ npm run build    # génère dist/
 
 ## Fonctionnement
 
-Les comptes et les transactions sont stockés dans une vraie base de données Supabase (projet « T-presta », tables `accounts` et `transactions`). L'application appelle des fonctions RPC (`tp_login`, `tp_get_account`, `tp_list_accounts`, `tp_create_account`, `tp_transactions`, `tp_transfer`, `tp_add_transaction`, `tp_settle`, `tp_reset`) avec la clé publiable définie dans `public/supabase-config.js`. Les tables sont protégées par RLS : la clé publiable ne peut pas les lire directement.
+Les comptes et les transactions sont stockés dans une vraie base de données Supabase (projet « T-presta », tables `accounts`, `transactions`, `admins` et `admin_sessions`). L'application appelle des fonctions RPC avec la clé publiable définie dans `public/supabase-config.js`. Les tables sont protégées par RLS : la clé publiable ne peut pas les lire directement.
+
+Côté client : `tp_login`, `tp_get_account`, `tp_transactions`, `tp_transfer`, `tp_settle`. Un client peut se connecter depuis n'importe quel téléphone ou ordinateur avec son e-mail et son PIN : tout est vérifié sur le serveur, rien n'est lié à l'appareil.
+
+Côté admin : `tp_admin_login` vérifie l'e-mail et le mot de passe (haché avec bcrypt) et renvoie un jeton de session stocké dans `admin_sessions` (12 h). `tp_list_accounts`, `tp_create_account`, `tp_add_transaction` et `tp_reset` exigent ce jeton et échouent sans lui. Chaque admin ne voit et ne gère que les comptes qu'il a créés (`accounts.owner_admin_id`). 21 comptes admin existent : `admin@t-presta.app` (principal) et `admin1@t-presta.app` à `admin20@t-presta.app`.
 
 Il n'y a plus de stockage local des données : le navigateur ne garde que la session en cours (`sessionStorage`) et la préférence de thème (`localStorage`).
 
 Un virement débite immédiatement le solde, crée une transaction au statut « En cours », puis celle-ci passe automatiquement à « Échoué » après 5 minutes. Le montant est alors recrédité et une ligne « Virement échoué — remboursement » apparaît dans l'historique, pour que la démo reste cohérente.
 
-Les comptes créés depuis l'admin s'ouvrent dans la langue choisie (français, anglais, allemand, espagnol, italien — les seules langues réellement traduites dans l'interface) et dans sa devise.
+Les comptes créés depuis l'admin s'ouvrent dans la langue choisie (24 langues traduites : fr, en, de, es, it, pt, nl, pl, ro, cs, hu, sv, el, da, fi, sk, hr, bg, no, sr, sl, et, lv, lt) et dans sa devise. Traductions dans `public/i18n-a.js`, `i18n-b.js` et `i18n-c.js`.
 
 L'application est installable (PWA) : `manifest.webmanifest`, service worker `sw.js` et icônes dans `public/`.
