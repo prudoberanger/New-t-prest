@@ -142,19 +142,26 @@ CREATE OR REPLACE FUNCTION public.tp_list_accounts(p_token text)
  SET search_path TO 'public', 'pg_temp'
 AS $function$ declare a public.admins; begin a := public.tp_admin_auth(p_token); return coalesce((select jsonb_agg(to_jsonb(x) order by x.created_at) from public.accounts x where x.owner_admin_id = a.id), '[]'::jsonb); end $function$;
 
+CREATE OR REPLACE FUNCTION public.tp_gen_code()
+ RETURNS text
+ LANGUAGE sql
+ VOLATILE
+ SET search_path TO 'public', 'pg_temp'
+AS $function$ select string_agg(substr('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', (floor(random()*62))::int + 1, 1), '') from generate_series(1,14) $function$;
+
 CREATE OR REPLACE FUNCTION public.tp_create_account(p_token text, p_user jsonb, p_initial numeric)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ declare a public.admins; u public.accounts; v_email text; v_id text; v_code text; begin a := public.tp_admin_auth(p_token); v_email := lower(trim(p_user->>'email')); if exists(select 1 from public.accounts where lower(email) = v_email) then return jsonb_build_object('error','Cet e-mail est déjà utilisé.'); end if; v_id := coalesce(nullif(p_user->>'id',''), 'u'||to_char(now(),'YYMMDDHH24MISS')||substr(md5(random()::text),1,5)); v_code := coalesce(nullif(btrim(coalesce(p_user->>'code_activation','')), ''), lpad((floor(random()*900000)+100000)::int::text, 6, '0')); insert into public.accounts(id,prenom,nom,email,code_pin,mot_de_passe,code_activation,solde,devise,pays,langue,iban,bic,card_number,card_expiry,card_cvv,created_at,owner_admin_id) values (v_id, p_user->>'prenom', p_user->>'nom', v_email, p_user->>'code_pin', coalesce(p_user->>'mot_de_passe',''), v_code, coalesce((p_user->>'solde')::numeric,0), coalesce(p_user->>'devise','EUR'), coalesce(p_user->>'pays',''), coalesce(p_user->>'langue','fr'), coalesce(p_user->>'iban',''), coalesce(p_user->>'bic',''), coalesce(p_user->>'card_number',''), coalesce(p_user->>'card_expiry',''), coalesce(p_user->>'card_cvv',''), coalesce((p_user->>'created_at')::timestamptz, now()), a.id) returning * into u; if coalesce(p_initial,0) > 0 then insert into public.transactions(id,user_id,type,montant,beneficiaire,raison,statut,created_at) values ('t'||to_char(now(),'YYMMDDHH24MISS')||substr(md5(random()::text),1,6), u.id, 'entree', p_initial, 'T-Presta', 'Dépôt initial', 'completed', now()); end if; return jsonb_build_object('user', to_jsonb(u)); end $function$;
+AS $function$ declare a public.admins; u public.accounts; v_email text; v_id text; v_code text; begin a := public.tp_admin_auth(p_token); v_email := lower(trim(p_user->>'email')); if exists(select 1 from public.accounts where lower(email) = v_email) then return jsonb_build_object('error','Cet e-mail est déjà utilisé.'); end if; v_id := coalesce(nullif(p_user->>'id',''), 'u'||to_char(now(),'YYMMDDHH24MISS')||substr(md5(random()::text),1,5)); v_code := coalesce(nullif(btrim(coalesce(p_user->>'code_activation','')), ''), public.tp_gen_code()); insert into public.accounts(id,prenom,nom,email,code_pin,mot_de_passe,code_activation,solde,devise,pays,langue,iban,bic,card_number,card_expiry,card_cvv,created_at,owner_admin_id) values (v_id, p_user->>'prenom', p_user->>'nom', v_email, p_user->>'code_pin', coalesce(p_user->>'mot_de_passe',''), v_code, coalesce((p_user->>'solde')::numeric,0), coalesce(p_user->>'devise','EUR'), coalesce(p_user->>'pays',''), coalesce(p_user->>'langue','fr'), coalesce(p_user->>'iban',''), coalesce(p_user->>'bic',''), coalesce(p_user->>'card_number',''), coalesce(p_user->>'card_expiry',''), coalesce(p_user->>'card_cvv',''), coalesce((p_user->>'created_at')::timestamptz, now()), a.id) returning * into u; if coalesce(p_initial,0) > 0 then insert into public.transactions(id,user_id,type,montant,beneficiaire,raison,statut,created_at) values ('t'||to_char(now(),'YYMMDDHH24MISS')||substr(md5(random()::text),1,6), u.id, 'entree', p_initial, 'T-Presta', 'Dépôt initial', 'completed', now()); end if; return jsonb_build_object('user', to_jsonb(u)); end $function$;
 
 CREATE OR REPLACE FUNCTION public.tp_regenerate_code(p_token text, p_user_id text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ declare a public.admins; u public.accounts; v_code text; begin a := public.tp_admin_auth(p_token); select * into u from public.accounts where id = p_user_id and owner_admin_id = a.id for update; if not found then return jsonb_build_object('error','Compte introuvable.'); end if; v_code := lpad((floor(random()*900000)+100000)::int::text, 6, '0'); update public.accounts set code_activation = v_code where id = u.id returning * into u; return jsonb_build_object('user', to_jsonb(u)); end $function$;
+AS $function$ declare a public.admins; u public.accounts; v_code text; begin a := public.tp_admin_auth(p_token); select * into u from public.accounts where id = p_user_id and owner_admin_id = a.id for update; if not found then return jsonb_build_object('error','Compte introuvable.'); end if; v_code := public.tp_gen_code(); update public.accounts set code_activation = v_code where id = u.id returning * into u; return jsonb_build_object('user', to_jsonb(u)); end $function$;
 
 CREATE OR REPLACE FUNCTION public.tp_add_transaction(p_token text, p_tx jsonb)
  RETURNS jsonb

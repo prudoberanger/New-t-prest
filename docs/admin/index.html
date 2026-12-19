@@ -1075,7 +1075,7 @@ function createAccount(){
     crow("Solde initial", money(u.solde,u.devise)) +
     crow("PIN", u.code_pin) +
     "<div class=\"crow\" style=\"display:flex;align-items:center;justify-content:space-between;gap:10px;\">" +
-      "<div><label>Code d'activation</label><strong style=\"font-family:monospace;font-size:18px;letter-spacing:2px;color:#059669;\">" + esc(u.code_activation) + "</strong></div>" +
+      "<div><label>Code d'activation</label><strong style=\"font-family:monospace;font-size:15px;letter-spacing:1px;color:#059669;word-break:break-all;\">" + esc(u.code_activation) + "</strong></div>" +
       "<button class=\"act-btn\" onclick=\"copyText('" + esc(u.code_activation).replace(/'/g, "\\'") + "','Code d'activation copié.')\">Copier</button>" +
     "</div>";
 
