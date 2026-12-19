@@ -1044,7 +1044,9 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
       return rpc("tp_get_account",{p_id:id});
     },
     users:function(){
-      return rpc("tp_list_accounts",{p_token:Store.adminToken()});
+      return rpc("tp_settle",{}).then(function(){
+        return rpc("tp_list_accounts",{p_token:Store.adminToken()});
+      });
     },
     createUser:function(data,montantInitial){
       var u=makeUser(data);
@@ -1356,6 +1358,13 @@ function loadTx(){
   var uid = CU.id;
   DemoStore.transactions(uid).then(function(list){
   if(!CU || CU.id !== uid) return;
+  /* Les virements échoués ont été remboursés par tp_settle : on recharge le solde. */
+  DemoStore.findUser(uid).then(function(u){
+    if(!u || !CU || CU.id !== uid) return;
+    CU = u;
+    setTxt("balAmt", money(CU.solde));
+    setTxt("virBal", money(CU.solde));
+  }).catch(function(){});
   wrap.innerHTML = "";
   var totalIn = 0, totalOut = 0;
   if(!list.length){

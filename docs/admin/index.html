@@ -813,7 +813,9 @@ body{
       return rpc("tp_get_account",{p_id:id});
     },
     users:function(){
-      return rpc("tp_list_accounts",{p_token:Store.adminToken()});
+      return rpc("tp_settle",{}).then(function(){
+        return rpc("tp_list_accounts",{p_token:Store.adminToken()});
+      });
     },
     createUser:function(data,montantInitial){
       var u=makeUser(data);
