@@ -31,7 +31,7 @@ Côté admin : `tp_admin_login` vérifie l'e-mail et le mot de passe (haché ave
 
 Il n'y a plus de stockage local des données : le navigateur ne garde que la session en cours (`sessionStorage`) et la préférence de thème (`localStorage`).
 
-Un virement débite immédiatement le solde, crée une transaction au statut « En cours », puis celle-ci passe automatiquement à « Échoué » après 5 minutes. Le montant est alors recrédité et une ligne « Virement échoué — remboursement » apparaît dans l'historique, pour que la démo reste cohérente.
+Un virement débite immédiatement le solde, crée une transaction au statut « En cours » avec une échéance à 5 minutes (`fail_at`), puis celle-ci passe automatiquement à « Échoué » à cette échéance, que quelqu'un soit connecté ou non : un job `pg_cron` (`tp_settle_due_transfers`, toutes les secondes) appelle `tp_settle()`, et `tp_get_account` / `tp_transactions` le font aussi à chaque lecture. Le montant est alors recrédité et une ligne « Virement échoué — remboursement » apparaît dans l'historique, pour que la démo reste cohérente. L'heure du remboursement et de la mise à jour est `fail_at`, l'heure exacte des 5 minutes.
 
 Les comptes créés depuis l'admin s'ouvrent dans la langue choisie (24 langues traduites : fr, en, de, es, it, pt, nl, pl, ro, cs, hu, sv, el, da, fi, sk, hr, bg, no, sr, sl, et, lv, lt) et dans sa devise. Traductions dans `public/i18n-a.js`, `i18n-b.js` et `i18n-c.js`.
 

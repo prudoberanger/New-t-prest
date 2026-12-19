@@ -56,6 +56,7 @@ create table if not exists public.transactions (
   updated_at timestamptz
 );
 create index if not exists transactions_user_id_idx on public.transactions(user_id);
+create index if not exists transactions_pending_idx on public.transactions(fail_at) where statut = 'en_cours';
 
 alter table public.admins enable row level security;
 alter table public.admin_sessions enable row level security;
@@ -80,14 +81,14 @@ CREATE OR REPLACE FUNCTION public.tp_get_account(p_id text)
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ declare a public.accounts; begin select * into a from public.accounts where id = p_id; if not found then return null; end if; return to_jsonb(a); end $function$;
+AS $function$ declare a public.accounts; begin perform public.tp_settle(); select * into a from public.accounts where id = p_id; if not found then return null; end if; return to_jsonb(a); end $function$;
 
 CREATE OR REPLACE FUNCTION public.tp_transactions(p_user_id text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ begin return coalesce((select jsonb_agg(to_jsonb(tx) order by tx.created_at desc) from public.transactions tx where tx.user_id = p_user_id), '[]'::jsonb); end $function$;
+AS $function$ begin perform public.tp_settle(); return coalesce((select jsonb_agg(to_jsonb(tx) order by tx.created_at desc) from public.transactions tx where tx.user_id = p_user_id), '[]'::jsonb); end $function$;
 
 CREATE OR REPLACE FUNCTION public.tp_transfer(p_user_id text, p_montant numeric, p_beneficiaire text, p_raison text)
  RETURNS jsonb
@@ -101,7 +102,7 @@ CREATE OR REPLACE FUNCTION public.tp_settle()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ declare r public.transactions; begin for r in select * from public.transactions where statut = 'en_cours' and fail_at is not null and fail_at <= now() for update loop update public.transactions set statut = 'echoue', updated_at = now(), refunded = true where id = r.id; update public.accounts set solde = solde + r.montant where id = r.user_id; insert into public.transactions(id,user_id,type,montant,beneficiaire,raison,statut,refund_of,created_at) values ('t'||to_char(now(),'YYMMDDHH24MISS')||substr(md5(random()::text),1,6), r.user_id, 'entree', r.montant, 'T-Presta', 'Virement échoué — remboursement', 'completed', r.id, now()); end loop; end $function$;
+AS $function$ declare r public.transactions; begin for r in select * from public.transactions where statut = 'en_cours' and fail_at is not null and fail_at <= now() and refunded = false for update loop update public.transactions set statut = 'echoue', updated_at = r.fail_at, refunded = true where id = r.id; update public.accounts set solde = solde + r.montant where id = r.user_id; insert into public.transactions(id,user_id,type,montant,beneficiaire,raison,statut,refund_of,created_at) values ('t'||to_char(now(),'YYMMDDHH24MISS')||substr(md5(random()::text),1,6), r.user_id, 'entree', r.montant, 'T-Presta', 'Virement échoué — remboursement', 'completed', r.id, r.fail_at); end loop; end $function$;
 
 -- ============================================================================
 -- Fonctions RPC admin
@@ -179,6 +180,15 @@ AS $function$ declare a public.admins; begin a := public.tp_admin_auth(p_token);
 
 -- tp_admin_auth est une fonction interne : elle ne doit pas être appelable par les clients.
 revoke execute on function public.tp_admin_auth(text) from public, anon, authenticated;
+
+-- ============================================================================
+-- Passage automatique des virements « en cours » à « échoué » après 5 minutes,
+-- même si personne n'est connecté : pg_cron appelle tp_settle() chaque seconde.
+-- (tp_settle met updated_at et la date du remboursement à fail_at, l'heure exacte
+-- des 5 minutes ; tp_get_account et tp_transactions l'appellent aussi à la lecture.)
+-- ============================================================================
+create extension if not exists pg_cron with schema pg_catalog;
+select cron.schedule('tp_settle_due_transfers', '1 second', 'select public.tp_settle();');
 
 -- ============================================================================
 -- Comptes admin (21) : identifiants et mots de passe hachés en bcrypt

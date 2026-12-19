@@ -1324,7 +1324,7 @@ function loadDash(){
   scheduleSettle();
 }
 
-/* ══ STATUT DES VIREMENTS (en cours → échoué après 5 min) ══ */
+/* ══ STATUT DES VIREMENTS (en cours → échoué à 5 min, heure serveur) ══ */
 var settleTimer = null;
 function scheduleSettle(){
   if(settleTimer){clearTimeout(settleTimer); settleTimer = null;}
@@ -1334,23 +1334,39 @@ function scheduleSettle(){
     if(!CU || CU.id !== uid) return;
     var pending = list.filter(function(tx){return tx.statut === "en_cours" && tx.fail_at;});
     if(!pending.length) return;
-    var delay = Math.min.apply(null, pending.map(function(tx){return Date.parse(tx.fail_at) - Date.now();}));
+    var next = Math.min.apply(null, pending.map(function(tx){return Date.parse(tx.fail_at) - Date.now();}));
+    /* Réveil à l'échéance exacte, et au plus tard toutes les 5 s : un onglet en
+       arrière-plan ou une horloge décalée ne retarde pas le passage à « Échoué ». */
+    var delay = Math.max(200, Math.min(next + 100, 5000));
     settleTimer = setTimeout(function(){
+      settleTimer = null;
       var ids = pending.map(function(tx){return tx.id;});
       DemoStore.settle().then(function(){
         return DemoStore.transactions(uid);
       }).then(function(all){
+        if(!CU || CU.id !== uid) return;
         var failed = all.filter(function(tx){return ids.indexOf(tx.id) !== -1 && tx.statut === "echoue";});
+        if(!failed.length){
+          /* Pas encore échoué côté serveur (horloge décalée, onglet ralenti) : on revérifie. */
+          if(all.some(function(tx){return tx.statut === "en_cours" && tx.fail_at;})) scheduleSettle();
+          return;
+        }
         return DemoStore.findUser(uid).then(function(u){
           if(!CU || CU.id !== uid) return;
           CU = u || CU;
           loadDash();
-          if(failed.length) addToast("er", t("statut_echoue"), t("echoue_msg") + " " + t("vir_refund"));
+          addToast("er", t("statut_echoue"), t("echoue_msg") + " " + t("vir_refund"));
         });
+      }).catch(function(){
+        if(CU && CU.id === uid) scheduleSettle();
       });
-    }, Math.max(delay, 250));
+    }, delay);
   }).catch(function(){});
 }
+/* Retour sur l'onglet : on resynchronise l'historique et le solde. */
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && CU){ loadTx(); scheduleSettle(); }
+});
 
 function loadTx(){
   var wrap = el("txWrap");
