@@ -627,10 +627,7 @@ body{
         <div class="fg"><label>Nom</label><input type="text" id="cNom" placeholder="Dupont" autocomplete="off"></div>
       </div>
       <div class="fg"><label>Adresse e-mail</label><input type="email" id="cEmail" placeholder="jean@email.com" autocomplete="off"></div>
-      <div class="fg-2">
-        <div class="fg"><label>Code PIN (4-6 chiffres)</label><input type="text" id="cPin" placeholder="••••" maxlength="6" inputmode="numeric"></div>
-        <div class="fg"><label>Code d'activation</label><input type="text" id="cCode" placeholder="ex: MON-CODE-2024"></div>
-      </div>
+      <div class="fg"><label>Code PIN (4-6 chiffres)</label><input type="text" id="cPin" placeholder="••••" maxlength="6" inputmode="numeric"></div>
       <div class="fg-2">
         <div class="fg"><label>Montant initial</label><input type="number" id="cMontant" placeholder="0.00" min="0" step="0.01"></div>
         <div class="fg"><label>Devise du compte</label><select id="cDevise"></select></div>
@@ -641,13 +638,34 @@ body{
       </div>
       <div class="warnbox">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span>Transmettez le code d'activation au titulaire : il sera demandé pour valider chaque virement.</span>
+        <span>Le code d'activation est généré automatiquement par le système après la création du compte. Copiez-le et transmettez-le au titulaire : il sera demandé pour valider chaque virement.</span>
       </div>
       <button class="btnMain" id="cBtn" onclick="createAccount()">Créer le compte</button>
       <div id="cMsg" class="msgb"></div>
     </div>
 
     <div class="confcard" id="createdBox" style="display:none;margin-top:14px;"></div>
+
+    <div class="mobg" id="acctModal" onclick="if(event.target===this)closeAcct()">
+      <div class="mosheet">
+        <div class="mobar"></div>
+        <button class="mox" onclick="closeAcct()">×</button>
+        <div class="motitle" id="acctName"></div>
+        <div class="mrow"><div class="mrlbl">E-mail</div><div class="mrval" id="acctEmail"></div></div>
+        <div class="mrow"><div class="mrlbl">Solde</div><div class="mrval" id="acctSolde"></div></div>
+        <div class="mrow"><div class="mrlbl">Devise / Langue</div><div class="mrval" id="acctDev"></div></div>
+        <div class="mrow"><div class="mrlbl">IBAN</div><div class="mrval" id="acctIban" style="font-family:monospace;font-size:13px;word-break:break-all;"></div></div>
+        <div class="mrow">
+          <div class="mrlbl">Code d'activation</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;">
+            <div class="mrval" id="acctCode" style="font-family:monospace;font-size:22px;letter-spacing:3px;color:var(--indigo);"></div>
+            <button class="act-btn" onclick="copyAcctCode()">Copier</button>
+          </div>
+        </div>
+        <button class="btnMain" id="regenBtn" onclick="regenCode()" style="margin-top:18px;">Régénérer le code d'activation</button>
+        <button class="btnOut" onclick="closeAcct()">Fermer</button>
+      </div>
+    </div>
 
     <div class="slbl" style="margin-top:20px;">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -833,6 +851,9 @@ body{
     addTransaction:function(tx){
       return rpc("tp_add_transaction",{p_token:Store.adminToken(),p_tx:tx});
     },
+    regenerateCode:function(userId){
+      return rpc("tp_regenerate_code",{p_token:Store.adminToken(),p_user_id:userId});
+    },
     settle:function(){
       return rpc("tp_settle",{});
     },
@@ -1011,13 +1032,12 @@ function createAccount(){
   var nom = el("cNom").value.trim();
   var email = el("cEmail").value.trim().toLowerCase();
   var pin = el("cPin").value.trim();
-  var code = el("cCode").value.trim();
   var montant = parseFloat(el("cMontant").value) || 0;
   var devise = el("cDevise").value;
   var cc = el("cPays").value;
   var langue = el("cLang").value;
 
-  if(!prenom || !nom || !email || !pin || !code) return showMsg("cMsg","e","Veuillez remplir tous les champs.");
+  if(!prenom || !nom || !email || !pin) return showMsg("cMsg","e","Veuillez remplir tous les champs.");
   if(!/^\S+@\S+\.\S+$/.test(email)) return showMsg("cMsg","e","E-mail invalide.");
   if(pin.length < 4 || !/^\d+$/.test(pin)) return showMsg("cMsg","e","Le PIN doit contenir 4 à 6 chiffres.");
   if(!devise) return showMsg("cMsg","e","Sélectionnez la devise du compte.");
@@ -1032,7 +1052,7 @@ function createAccount(){
 
   DemoStore.createUser({
     prenom:prenom,nom:nom,email:email,
-    code_pin:pin,code_activation:code,
+    code_pin:pin,
     solde:montant,devise:devise,pays:paysObj.n,langue:langue,cc:cc
   }, montant).then(function(res){
   btn.disabled = false;
@@ -1054,9 +1074,12 @@ function createAccount(){
     crow("BIC / SWIFT", u.bic) +
     crow("Solde initial", money(u.solde,u.devise)) +
     crow("PIN", u.code_pin) +
-    crow("Code d'activation", u.code_activation);
+    "<div class=\"crow\" style=\"display:flex;align-items:center;justify-content:space-between;gap:10px;\">" +
+      "<div><label>Code d'activation</label><strong style=\"font-family:monospace;font-size:18px;letter-spacing:2px;color:#059669;\">" + esc(u.code_activation) + "</strong></div>" +
+      "<button class=\"act-btn\" onclick=\"copyText('" + esc(u.code_activation).replace(/'/g, "\\'") + "','Code d'activation copié.')\">Copier</button>" +
+    "</div>";
 
-  ["cPrenom","cNom","cEmail","cPin","cCode","cMontant"].forEach(function(id){el(id).value = "";});
+  ["cPrenom","cNom","cEmail","cPin","cMontant"].forEach(function(id){el(id).value = "";});
   renderAccounts();
   }).catch(function(){
     btn.disabled = false;
@@ -1081,6 +1104,9 @@ function renderAccounts(){
   users.forEach(function(u){
     var div = document.createElement("div");
     div.className = "txi";
+    div.style.cursor = "pointer";
+    div.title = "Cliquer pour gérer le compte";
+    div.onclick = function(){ openAcct(u); };
     div.innerHTML =
       "<div class=\"txl\"><div class=\"txdot in\">" +
         "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#059669\" stroke-width=\"2.5\"><path d=\"M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg>" +
@@ -1092,6 +1118,58 @@ function renderAccounts(){
   });
   }).catch(function(){
     wrap.innerHTML = "<div class=\"txempty\">Connexion à la base de données impossible</div>";
+  });
+}
+
+/* ══ DETAIL DU COMPTE + CODE D'ACTIVATION ══ */
+var ACCT = null;
+function openAcct(u){
+  ACCT = u;
+  el("acctName").textContent = u.prenom + " " + u.nom;
+  el("acctEmail").textContent = u.email;
+  el("acctSolde").textContent = money(u.solde, u.devise);
+  el("acctDev").textContent = u.devise + " · " + (u.langue || "fr");
+  el("acctIban").textContent = u.iban || "—";
+  el("acctCode").textContent = u.code_activation || "—";
+  el("acctModal").classList.add("on");
+}
+function closeAcct(){
+  el("acctModal").classList.remove("on");
+  ACCT = null;
+}
+function copyAcctCode(){
+  if(!ACCT || !ACCT.code_activation) return;
+  copyText(ACCT.code_activation, "Code d'activation copié.");
+}
+function copyText(txt, msg){
+  function done(){ addToast("ok", "Copié", msg || "Code copié."); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ addToast("er", "Copie impossible", "Copiez le code à la main."); }
+    ta.remove();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  } else fallback();
+}
+function regenCode(){
+  if(!ACCT) return;
+  var btn = el("regenBtn");
+  btn.disabled = true; btn.textContent = "Génération...";
+  DemoStore.regenerateCode(ACCT.id).then(function(res){
+    btn.disabled = false; btn.textContent = "Régénérer le code d'activation";
+    if(!res || res.error || !res.user){
+      return addToast("er", "Régénération impossible", (res && res.error) || "Réessayez.");
+    }
+    ACCT = res.user;
+    el("acctCode").textContent = ACCT.code_activation;
+    renderAccounts();
+    addToast("ok", "Nouveau code généré", "Copiez-le et transmettez-le au titulaire.");
+  }).catch(function(){
+    btn.disabled = false; btn.textContent = "Régénérer le code d'activation";
+    addToast("er", "Régénération impossible", "Connexion à la base de données impossible.");
   });
 }
 

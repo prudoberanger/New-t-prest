@@ -27,7 +27,7 @@ Les comptes et les transactions sont stockés dans une vraie base de données Su
 
 Côté client : `tp_login`, `tp_get_account`, `tp_transactions`, `tp_transfer`, `tp_settle`. Un client peut se connecter depuis n'importe quel téléphone ou ordinateur avec son e-mail et son PIN : tout est vérifié sur le serveur, rien n'est lié à l'appareil.
 
-Côté admin : `tp_admin_login` vérifie l'e-mail et le mot de passe (haché avec bcrypt) et renvoie un jeton de session stocké dans `admin_sessions` (12 h). `tp_list_accounts`, `tp_create_account`, `tp_add_transaction` et `tp_reset` exigent ce jeton et échouent sans lui. Chaque admin ne voit et ne gère que les comptes qu'il a créés (`accounts.owner_admin_id`). 21 comptes admin existent : `admin@t-presta.app` (principal) et `admin1@t-presta.app` à `admin20@t-presta.app`.
+Côté admin : `tp_admin_login` vérifie l'e-mail et le mot de passe (haché avec bcrypt) et renvoie un jeton de session stocké dans `admin_sessions` (12 h). `tp_list_accounts`, `tp_create_account`, `tp_add_transaction`, `tp_regenerate_code` et `tp_reset` exigent ce jeton et échouent sans lui. Le code d'activation d'un nouveau compte est généré automatiquement par le système (6 chiffres) ; l'admin le copie pour le transmettre au client. En cliquant sur un compte dans la liste, l'admin voit son code d'activation et peut le copier ou en générer un nouveau. Chaque admin ne voit et ne gère que les comptes qu'il a créés (`accounts.owner_admin_id`). 21 comptes admin existent : `admin@t-presta.app` (principal) et `admin1@t-presta.app` à `admin20@t-presta.app`.
 
 Il n'y a plus de stockage local des données : le navigateur ne garde que la session en cours (`sessionStorage`) et la préférence de thème (`localStorage`).
 
