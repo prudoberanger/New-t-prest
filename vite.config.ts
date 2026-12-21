@@ -26,8 +26,9 @@ function adminRoute() {
 }
 
 export default defineConfig(({ command }) => ({
-  // Sur GitHub Pages, le site est servi sous /New-t-prest/.
-  base: command === 'build' ? '/New-t-prest/' : '/',
+  // Chemins relatifs : le site publié fonctionne à la racine (Vercel) comme
+  // sous /New-t-prest/ (GitHub Pages), y compris les fichiers de langue.
+  base: command === 'build' ? './' : '/',
   server: {
     host: '0.0.0.0',
     port: 3000,
