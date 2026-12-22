@@ -1,5 +1,5 @@
 /* T-Presta — service worker (installation PWA + fonctionnement hors ligne de base). */
-var CACHE = "tpresta-v8";
+var CACHE = "tpresta-v9";
 var ASSETS = ["./", "./admin/", "./supabase-config.js", "./i18n-a.js", "./i18n-b.js", "./i18n-c.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png"];
 
 self.addEventListener("install", function (event) {

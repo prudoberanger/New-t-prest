@@ -1072,7 +1072,8 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
         p_user_id:userId,
         p_montant:Number(data.montant),
         p_beneficiaire:data.beneficiaire||"",
-        p_raison:data.raison||""
+        p_raison:data.raison||"",
+        p_code:data.code||""
       });
     },
     seedDemo:function(){
@@ -1462,11 +1463,22 @@ function virGo2(){
 }
 function cr(l,v){return "<div class=\"crow\"><label>" + esc(l) + "</label><strong>" + esc(String(v)) + "</strong></div>";}
 
+/* Compare les codes sans tenir compte des majuscules/minuscules, espaces et tirets. */
+function normCode(s){ return String(s||"").replace(/[^A-Za-z0-9]/g,"").toUpperCase(); }
 function virGo3(){
   var code = el("codeInp").value.trim();
   if(!code){ showMsg("codeMsg","e",t("err_code_required")); return; }
-  if(!CU || code !== CU.code_activation){ showMsg("codeMsg","e",t("err_code_invalid")); return; }
-  hideMsg("codeMsg"); setVS("vs3"); startProg();
+  if(!CU){ showMsg("codeMsg","e",t("err_code_invalid")); return; }
+  VD.code = code;
+  var btn = el("tx-valider"); if(btn) btn.disabled = true;
+  DemoStore.findUser(CU.id).catch(function(){ return null; }).then(function(fresh){
+    if(btn) btn.disabled = false;
+    if(fresh) CU = fresh;
+    if(!CU || !normCode(CU.code_activation) || normCode(code) !== normCode(CU.code_activation)){
+      showMsg("codeMsg","e",t("err_code_invalid")); return;
+    }
+    hideMsg("codeMsg"); setVS("vs3"); startProg();
+  });
 }
 function virBack(){setVS("vs1");}
 function virReset(){
@@ -1509,11 +1521,11 @@ function startProg(){
       setTimeout(function(){
         sw.style.display = "none";
         var uid = CU.id;
-        DemoStore.transfer(uid, {montant:VD.amt, beneficiaire:VD.name, raison:VD.rsn}).then(function(res){
+        DemoStore.transfer(uid, {montant:VD.amt, beneficiaire:VD.name, raison:VD.rsn, code:VD.code}).then(function(res){
           if(!res || res.error){
             fb.style.display = "block";
             setTxt("pstatus","");
-            setTxt("tx-echoue-msg", t("err_" + ((res && res.error) || "invalid_amount")));
+            setTxt("tx-echoue-msg", (res && res.error === "bad_code") ? t("err_code_invalid") : t("err_" + ((res && res.error) || "invalid_amount")));
             return;
           }
           fill.style.width = "100%"; setTxt("ppct","100%");

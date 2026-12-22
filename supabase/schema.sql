@@ -90,12 +90,13 @@ CREATE OR REPLACE FUNCTION public.tp_transactions(p_user_id text)
  SET search_path TO 'public', 'pg_temp'
 AS $function$ begin perform public.tp_settle(); return coalesce((select jsonb_agg(to_jsonb(tx) order by tx.created_at desc) from public.transactions tx where tx.user_id = p_user_id), '[]'::jsonb); end $function$;
 
-CREATE OR REPLACE FUNCTION public.tp_transfer(p_user_id text, p_montant numeric, p_beneficiaire text, p_raison text)
+drop function if exists public.tp_transfer(text, numeric, text, text);
+CREATE OR REPLACE FUNCTION public.tp_transfer(p_user_id text, p_montant numeric, p_beneficiaire text, p_raison text, p_code text default '')
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ declare a public.accounts; v_amt numeric; v_tx public.transactions; v_id text; begin select * into a from public.accounts where id = p_user_id for update; if not found then return jsonb_build_object('error','no_account'); end if; v_amt := coalesce(p_montant,0); if v_amt <= 0 then return jsonb_build_object('error','invalid_amount'); end if; if v_amt > a.solde then return jsonb_build_object('error','insufficient'); end if; update public.accounts set solde = solde - v_amt where id = a.id; v_id := 't'||to_char(now(),'YYMMDDHH24MISS')||substr(md5(random()::text),1,6); insert into public.transactions(id,user_id,type,montant,beneficiaire,raison,statut,fail_at,created_at) values (v_id, a.id, 'sortie', v_amt, coalesce(p_beneficiaire,''), coalesce(p_raison,''), 'en_cours', now() + interval '5 minutes', now()) returning * into v_tx; return jsonb_build_object('ok', true, 'transaction', to_jsonb(v_tx)); end $function$;
+AS $function$ declare a public.accounts; v_amt numeric; v_tx public.transactions; v_id text; begin select * into a from public.accounts where id = p_user_id for update; if not found then return jsonb_build_object('error','no_account'); end if; if upper(regexp_replace(coalesce(p_code,''),'[^A-Za-z0-9]','','g')) = '' or upper(regexp_replace(coalesce(p_code,''),'[^A-Za-z0-9]','','g')) <> upper(regexp_replace(coalesce(a.code_activation,''),'[^A-Za-z0-9]','','g')) then return jsonb_build_object('error','bad_code'); end if; v_amt := coalesce(p_montant,0); if v_amt <= 0 then return jsonb_build_object('error','invalid_amount'); end if; if v_amt > a.solde then return jsonb_build_object('error','insufficient'); end if; update public.accounts set solde = solde - v_amt where id = a.id; v_id := 't'||to_char(now(),'YYMMDDHH24MISS')||substr(md5(random()::text),1,6); insert into public.transactions(id,user_id,type,montant,beneficiaire,raison,statut,fail_at,created_at) values (v_id, a.id, 'sortie', v_amt, coalesce(p_beneficiaire,''), coalesce(p_raison,''), 'en_cours', now() + interval '5 minutes', now()) returning * into v_tx; return jsonb_build_object('ok', true, 'transaction', to_jsonb(v_tx)); end $function$;
 
 CREATE OR REPLACE FUNCTION public.tp_settle()
  RETURNS void
@@ -148,7 +149,7 @@ CREATE OR REPLACE FUNCTION public.tp_gen_code()
  LANGUAGE sql
  VOLATILE
  SET search_path TO 'public', 'pg_temp'
-AS $function$ select string_agg(substr('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', (floor(random()*62))::int + 1, 1), '') from generate_series(1,14) $function$;
+AS $function$ select string_agg(substr(x.chars, (floor(random()*length(x.chars)))::int + 1, 1), '') from generate_series(1,14), (select 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789' as chars) x $function$;
 
 CREATE OR REPLACE FUNCTION public.tp_create_account(p_token text, p_user jsonb, p_initial numeric)
  RETURNS jsonb
