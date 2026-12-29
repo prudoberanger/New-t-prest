@@ -1122,7 +1122,7 @@ html[data-theme="dark"] .msgb.s{background:rgba(16,185,129,.16);color:#6ee7b7;bo
     },
     adminIn:function(){ return !!Store.adminToken(); },
     adminLogin:function(email,pwd){
-      return rpc("tp_admin_login",{p_email:String(email||"").trim().toLowerCase(),p_password:String(pwd||"")}).then(function(res){
+      return rpc("tp_admin_login",{p_email:String(email||"").trim().toLowerCase(),p_password:String(pwd||"").trim()}).then(function(res){
         if(!res || res.error || !res.token) return res || {error:"Identifiants administrateur incorrects."};
         try{window.sessionStorage.setItem(SESS_ADMIN,JSON.stringify({token:res.token,email:res.admin.email,label:res.admin.label}));}catch(e){}
         return res;
@@ -1289,7 +1289,16 @@ function doLogin(){
   DemoStore.login(email, pin).then(function(u){
     btn.disabled = false; btn.innerHTML = keep;
     if(!u || u.code_pin !== pin){
-      return showMsg("msgLog","e",t("err_bad_login"));
+      /* Pas un compte client : on essaie un compte administrateur et on ouvre sa console. */
+      return DemoStore.adminLogin(email, pin).then(function(a){
+        if(a && a.token && a.admin){
+          window.location.href = "admin/";
+          return;
+        }
+        showMsg("msgLog","e",t("err_bad_login"));
+      }).catch(function(){
+        showMsg("msgLog","e",t("err_bad_login"));
+      });
     }
     CU = u;
     DemoStore.setSession(u.id);
