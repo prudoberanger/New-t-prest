@@ -690,7 +690,6 @@ body{
   var CFG = window.TP_SUPABASE || {};
   var SB_URL = String(CFG.url || "").replace(/\/$/, "");
   var SB_KEY = CFG.anonKey || "";
-  var ADMIN = { email: "admin@t-presta.app", mot_de_passe: "wLAeCYde4QVhKy" };
 
   /* ══ PAYS ══ */
   var PAYS = [
@@ -816,7 +815,7 @@ body{
 
   /* ══ API ══ */
   var Store={
-    ADMIN:ADMIN,PAYS:PAYS,LANGS:LANGS,DEVISES:DEVISES,
+    PAYS:PAYS,LANGS:LANGS,DEVISES:DEVISES,
     FAIL_DELAY:FAIL_DELAY,
     genIBAN:genIBAN,genBIC:genBIC,genCard:genCard,genExp:genExp,genCVV:genCVV,
 
